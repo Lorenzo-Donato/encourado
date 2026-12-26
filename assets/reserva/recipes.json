@@ -1,0 +1,86 @@
+{
+ "esfomeado": {
+  "zip": "esf",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     3,
+     2,
+     2,
+     2,
+     1,
+     2,
+     2,
+     1
+    ]
+   }
+  }
+ },
+ "ossada": {
+  "zip": "oss",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     2,
+     2
+    ]
+   }
+  }
+ },
+ "cuspidor": {
+  "zip": "cus",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     4,
+     4,
+     4,
+     3,
+     5,
+     3,
+     6,
+     5
+    ]
+   }
+  }
+ },
+ "cascudo": {
+  "zip": "cas",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     2,
+     3,
+     3,
+     3,
+     2,
+     4,
+     5,
+     3
+    ]
+   }
+  }
+ }
+}

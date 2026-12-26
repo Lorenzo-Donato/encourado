@@ -1,0 +1,13 @@
+import sys; sys.path.insert(0,'tools')
+from pixellab import Client
+c=Client()
+base="small round-crowned leather hat with short upturned brim and chin strap, hip-length fitted leather jacket (gibao) open over a leather chest guard, tight full-length leather leggings, leather sandals"
+P={
+"Encourado P1 Vaqueiro Seco":f"Tall gaunt supernatural herdsman demon, charcoal-black skin, glowing ember-red eyes. Wears {base}. Rich russet-brown leather covered in thick cream-white decorative stitching in curls and stars, brass buttons, blood-red neckerchief. Long clawed black hands. Predatory upright stance, strong readable silhouette",
+"Encourado P2 Couro Vivo":f"Broad-shouldered horned devil herdsman, two curved pale ox horns rising through his hat, dark ashen face with glowing ember-red eyes. Wears {base}. Jacket is patched from raw black-and-cream cowhide with fur still on it, dark leather leggings with big cream seams, red leather chest guard. Heavy clawed hands, hunched bull-like stance",
+"Encourado P3 Defunto Costurado":f"Lean undead herdsman whose near-black cracked leather clothes are sewn directly into his grey dead skin with thick bone-white thread, skull-like face, burning red eyes, faint red glow between the seams of the chest. Wears {base}. Very long arms with leather gauntlets and claws, torn jacket hem, crooked menacing stance",
+}
+for n,d in P.items(): print(n, c.call("create_character",{"description":d,"name":n,"size":64,"mode":"v3","view":"low top-down"})[:260].replace("\n"," | "))
+print(c.call("create_topdown_tileset",{"lower_description":"dry pale ochre sertao earth, compact dust, subtle small hairline cracks, low contrast","upper_description":"cracked dried mud plates, slightly darker warm brown clay, irregular organic cracks","tile_size":{"width":32,"height":32},"shading":"basic shading","detail":"medium detail","enhance":False,"raggedness":0.7})[:300])
+for d,w,h in [("large weathered granite boulder outcrop of the Brazilian caatinga, rounded lajedo rock, warm grey with ochre dust at the base, clear light from upper left, dark cracks",96,72),("cluster of three rounded granite rocks with dry grass at the base, warm grey",80,64),("dry leafless twisted caatinga tree, juazeiro-like, pale grey bark, thin branches",96,112),("xique-xique low branching cactus clump, dusty green, long spines",64,56),("low broken wall of stacked fieldstones, rural northeastern Brazil, warm grey",112,56)]:
+    print(d[:30], c.call("create_map_object",{"description":d,"width":w,"height":h,"view":"low top-down","shading":"detailed shading","detail":"high detail","outline":"single color outline"})[:200].replace("\n"," | "))

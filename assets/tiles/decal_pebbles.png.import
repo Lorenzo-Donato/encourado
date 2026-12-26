@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cojbsutx1ao2g"
-path="res://.godot/imported/esfomeado.png-dba8812898a19d18a6a7b4fd00039bc8.ctex"
+uid="uid://ufs14sm6p8qx"
+path="res://.godot/imported/decal_pebbles.png-0c55a79f9a2c9099bb1ba97a7dd5fa55.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/esfomeado.png"
-dest_files=["res://.godot/imported/esfomeado.png-dba8812898a19d18a6a7b4fd00039bc8.ctex"]
+source_file="res://assets/tiles/decal_pebbles.png"
+dest_files=["res://.godot/imported/decal_pebbles.png-0c55a79f9a2c9099bb1ba97a7dd5fa55.ctex"]
 
 [params]
 

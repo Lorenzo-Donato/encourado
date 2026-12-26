@@ -1,6 +1,6 @@
 # Bíblia de lore
 
-Cada item indica o que é: **briefing** (direção dos criadores), **a pesquisar** ou **ficção**. Nenhuma pesquisa histórica foi feita ainda; nada aqui deve ser citado como fato.
+Cada item indica o que é: **briefing** (direção dos criadores), **a pesquisar** ou **ficção**. Só o traje teve uma pesquisa inicial na web; nada mais aqui deve ser citado como fato.
 
 ## Direção dos criadores
 
@@ -12,7 +12,19 @@ Cada item indica o que é: **briefing** (direção dos criadores), **a pesquisar
 
 ## Ficção provisória do protótipo
 
-"Esfomeado" e "Ossada" são nomes de trabalho, inventados para a arena. Não vêm de tradição documentada.
+As criaturas da arena são animais e plantas reais da região **deformados pela seca**. A deformação é ficção nossa; nenhum mito tradicional é citado.
+
+## Pesquisa inicial (2026-12-26)
+
+- **Traje do vaqueiro:** chapéu, gibão, guarda-peito, luvas, perneiras e sandálias ou botas de couro, como proteção contra a caatinga. Fontes consultadas: tese da UERJ (bdtd.uerj.br, 20356), catálogo "Veredas do Sertão" (Ceará), artigo da UFCG (riufcg/40177).
+- **Caititu** (*Pecari tajacu*): grupos estáveis e muito coesos, segundo o ICMBio. **Tatu-peba** (*Euphractus sexcinctus*) e caititu foram registrados juntos em levantamento na caatinga de Senhor do Bonfim, BA.
+- **Carcará** (*Caracara plancus*): ligado ao sertão no imaginário pela canção de João do Vale e José Cândido, embora viva em quase todo o Brasil.
+- **Sapo-cururu** (*Rhinella jimi*): endêmico do Nordeste. O sapo em reserva tem base real.
+- **Flora citada pela Embrapa e afins:** mandacaru, xique-xique, facheiro, juazeiro (sempre verde), umbuzeiro, macambira, coroa-de-frade.
+- **Gado curraleiro pé-duro:** raça adaptada ao sertão, segundo a Embrapa.
+- **Sem fonte ainda:** aparência exata da casa de taipa e do carro de boi. Conferir com fotos.
+- **Para outras fases:** Cascudo descreve o lobisomem sertanejo que ataca viajantes para sugar sangue (revista Imburana, UFRN). Combina com o Encourado. Jaraguá e burrinha aparecem entre as "assombrações" do reisado do Piauí. **Proposta**, depende dos criadores.
+- **Lenda do Encourado e regra do convite:** **nenhuma fonte encontrada**. Tratar como criação ou relato oral dos criadores até haver referência.
 
 ## A pesquisar, com fontes
 

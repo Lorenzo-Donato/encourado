@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Encourado.Core;
 
-public enum ActorState { Spawning, Free, Attacking, Dodging, Dashing, Staggered, Dead }
+public enum ActorState { Spawning, Free, Attacking, Dodging, Dashing, Staggered, Devouring, Held, Dead }
 
 public enum AttackPhase { None, Startup, Active, Recovery }
 
@@ -71,6 +71,12 @@ public sealed class Enemy : Actor
 {
     public required EnemyDef Def { get; init; }
     public int Cooldown { get; set; }
+    /// <summary>No ar: ignora obstáculos. Atingido, agarrado ou morto, volta ao chão.</summary>
+    public bool Airborne => Def.Flies && State is ActorState.Spawning or ActorState.Free or ActorState.Attacking;
+    /// <summary>Contorno em andamento: obstáculo e sentido.</summary>
+    internal ObstacleDef? DetourBox;
+    internal int DetourSide;
+    public bool Guarding => Def.GuardArc > 0 && State is ActorState.Free;
     /// <summary>Lado para o qual circula enquanto espera a vez de atacar.</summary>
     public int OrbitSide { get; init; } = 1;
 }

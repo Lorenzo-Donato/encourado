@@ -63,6 +63,24 @@ public static class Geometry
         return Vector2.UnitY;
     }
 
+    /// <summary>O segmento cruza a caixa expandida por margin?</summary>
+    public static bool SegmentHitsBox(Vector2 a, Vector2 b, in Box box, float margin = 0)
+    {
+        float t0 = 0, t1 = 1;
+        Vector2 d = b - a;
+        return Clip(-d.X, a.X - (box.X - margin)) && Clip(d.X, box.X + box.W + margin - a.X)
+            && Clip(-d.Y, a.Y - (box.Y - margin)) && Clip(d.Y, box.Y + box.H + margin - a.Y);
+
+        bool Clip(float p, float q)
+        {
+            if (MathF.Abs(p) < 1e-6f) return q >= 0;
+            float r = q / p;
+            if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+            else { if (r < t0) return false; if (r < t1) t1 = r; }
+            return true;
+        }
+    }
+
     /// <summary>Mantém o círculo dentro da arena. Retorna a normal da parede tocada.</summary>
     public static Vector2 ClampInside(ref Vector2 center, float radius, in Box arena)
     {

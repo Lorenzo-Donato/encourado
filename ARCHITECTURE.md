@@ -19,8 +19,9 @@ Círculos contra caixas bastam para este jogo. Em troca, os testes jogam centena
 ## Como estender
 
 - **Golpe ou inimigo novo com comportamento existente:** só JSON e um spritesheet com o mesmo id.
-- **Comportamento novo de inimigo:** `EnemyBrain` é uma única máquina de estados. Separar em estratégias quando surgir o segundo comportamento (à distância, M3), não antes.
-- **Sede e presença (M2):** módulos em `core/hunger` e `core/presence`. As pastas do briefing nascem junto com o código, não vazias.
+- **Comportamento novo de inimigo:** `EnemyBrain` é uma única máquina de estados, com distância e guarda ligadas por dados. Separar em estratégias quando entrar a percepção (M4).
+- **Fôlego, sangue e sede** vivem em `Player`; projéteis, cobertura e contorno, em `CombatWorld`. Presença e percepção nascerão em módulo próprio.
+- **Antes do menu e dos saves:** separar de `Sandbox` a sessão de jogo (progresso, reinício) da cena.
 
 ## Armadilhas conhecidas
 

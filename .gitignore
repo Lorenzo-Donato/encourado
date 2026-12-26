@@ -9,3 +9,4 @@ android/
 .idea/
 *.user
 TestResults/
+__pycache__/

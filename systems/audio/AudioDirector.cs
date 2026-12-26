@@ -47,6 +47,12 @@ public sealed partial class AudioDirector : Node
             case SimEventKind.Dodge: Play("dodge", 0.7f); break;
             case SimEventKind.Dash: Play("dash", 0.8f); break;
             case SimEventKind.WallSlam: Play("slam", 0.9f); break;
+            case SimEventKind.Denied: Play("denied", 0.5f); break;
+            case SimEventKind.Blocked: Play("block", 0.8f); break;
+            case SimEventKind.GuardBroken: Play("slam", 1); break;
+            case SimEventKind.ShotFired: Play("spit", 0.7f); break;
+            case SimEventKind.ShotBroken: Play("block", 0.35f); break;
+            case SimEventKind.DevourStarted: Play("devour", 0.9f); break;
             case SimEventKind.WaveStarted: Play("wave", 0.7f); break;
         }
     }

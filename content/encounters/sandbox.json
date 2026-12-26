@@ -1,18 +1,29 @@
 {
   "id": "sandbox", "width": 960, "height": 640,
-  "intermission": 100, "intermissionHeal": 0.3, "endlessGrowth": 0.2,
+  "intermission": 100, "intermissionHeal": 0.1, "endlessGrowth": 0.2,
+  // blocksShots/blocksSight valem true quando ausentes. O arbusto barra o passo, mas não tiro nem visão.
   "obstacles": [
-    { "kind": "rock", "x": 224, "y": 160, "w": 64, "h": 32 },
-    { "kind": "rock", "x": 672, "y": 448, "w": 64, "h": 32 },
-    { "kind": "cactus", "x": 696, "y": 168, "w": 20, "h": 16 },
-    { "kind": "cactus", "x": 246, "y": 456, "w": 20, "h": 16 },
-    { "kind": "cactus", "x": 470, "y": 96, "w": 20, "h": 16 }
+    { "kind": "taipa", "x": 560, "y": 46, "w": 116, "h": 34 },
+    { "kind": "juazeiro", "x": 232, "y": 236, "w": 20, "h": 14 },
+    { "kind": "rock", "x": 676, "y": 440, "w": 72, "h": 30 },
+    { "kind": "wall", "x": 400, "y": 206, "w": 96, "h": 24 },
+    { "kind": "carro", "x": 330, "y": 430, "w": 80, "h": 24 },
+    { "kind": "rocks", "x": 90, "y": 130, "w": 60, "h": 26 },
+    { "kind": "cactus", "x": 726, "y": 170, "w": 20, "h": 16 },
+    { "kind": "cactus", "x": 150, "y": 480, "w": 20, "h": 16 },
+    { "kind": "tree", "x": 600, "y": 310, "w": 18, "h": 14 },
+    { "kind": "tree", "x": 850, "y": 540, "w": 18, "h": 14 },
+    { "kind": "cruz", "x": 840, "y": 110, "w": 18, "h": 10, "blocksShots": false, "blocksSight": false },
+    { "kind": "bush", "x": 520, "y": 530, "w": 36, "h": 14, "blocksShots": false, "blocksSight": false },
+    { "kind": "macambira", "x": 830, "y": 310, "w": 30, "h": 12, "blocksShots": false, "blocksSight": false },
+    { "kind": "macambira", "x": 60, "y": 360, "w": 30, "h": 12, "blocksShots": false, "blocksSight": false }
   ],
   "waves": [
-    { "groups": [{ "enemy": "esfomeado", "count": 6 }], "maxAlive": 6, "spawnInterval": 16, "maxAttackers": 1 },
-    { "groups": [{ "enemy": "esfomeado", "count": 14 }], "maxAlive": 11, "spawnInterval": 12, "maxAttackers": 2 },
-    { "groups": [{ "enemy": "esfomeado", "count": 12 }, { "enemy": "ossada", "count": 1 }], "maxAlive": 13, "spawnInterval": 12, "maxAttackers": 2 },
-    { "groups": [{ "enemy": "esfomeado", "count": 26 }], "maxAlive": 20, "spawnInterval": 8, "maxAttackers": 3 },
-    { "groups": [{ "enemy": "esfomeado", "count": 24 }, { "enemy": "ossada", "count": 3 }], "maxAlive": 20, "spawnInterval": 10, "maxAttackers": 3 }
+    { "groups": [{ "enemy": "caititu", "count": 6 }], "maxAlive": 6, "spawnInterval": 16, "maxAttackers": 1 },
+    { "groups": [{ "enemy": "caititu", "count": 9 }, { "enemy": "carcara", "count": 3 }], "maxAlive": 10, "spawnInterval": 12, "maxAttackers": 2 },
+    { "groups": [{ "enemy": "caititu", "count": 9 }, { "enemy": "xiquexique", "count": 3 }], "maxAlive": 10, "spawnInterval": 12, "maxAttackers": 3 },
+    { "groups": [{ "enemy": "caititu", "count": 8 }, { "enemy": "carcara", "count": 2 }, { "enemy": "boi", "count": 1 }], "maxAlive": 11, "spawnInterval": 12, "maxAttackers": 3 },
+    { "groups": [{ "enemy": "caititu", "count": 10 }, { "enemy": "peba", "count": 3 }], "maxAlive": 11, "spawnInterval": 12, "maxAttackers": 3 },
+    { "groups": [{ "enemy": "caititu", "count": 11 }, { "enemy": "carcara", "count": 3 }, { "enemy": "xiquexique", "count": 3 }, { "enemy": "peba", "count": 2 }, { "enemy": "boi", "count": 2 }], "maxAlive": 15, "spawnInterval": 10, "maxAttackers": 4 }
   ]
 }

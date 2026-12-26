@@ -2,7 +2,7 @@
 
 Beat 'em up top-down de horror folclórico nordestino. Stray Byte (Lorenzo Donato e Luiz).
 
-**Estado:** Milestone 1, arena de combate jogável. Arte e som provisórios.
+**Estado:** arena de combate revisada após o primeiro playtest. Arte experimental; o Encourado ainda não foi aprovado.
 
 ## Requisitos
 
@@ -23,17 +23,20 @@ dotnet build Encourado.csproj
 | Golpe leve / pesado | Botão esquerdo ou J / botão direito ou K | X / Y |
 | Esquiva (invulnerável) | Espaço | A |
 | Investida (empurra, sem invulnerabilidade) | Shift | B ou RB |
+| Devorar inimigo marcado com gota | E | LB |
+| Trocar proposta visual do Encourado | F10 | |
 | Recomeçar a onda / pausar | R / Esc | Start pausa |
 
 Experimente: leve, leve, **pesado** (giro); investida + leve ou pesado; arremessar inimigos na cerca e uns nos outros.
 
-Depuração: F1 caixas, F2 estatísticas, F3 câmera lenta, F4 quadro a quadro (F5 sai), F5 invencível, F6/F7 cria inimigos, F8 recarrega o JSON de balanceamento, F9 mata todos.
+Depuração (só em desenvolvimento ou com `-- --dev`): F1 caixas, F2 estatísticas, F3 câmera lenta, F4 quadro a quadro (F5 sai), F5 invencível, F6/F7 cria inimigos, F8 recarrega o JSON de balanceamento, F9 mata todos, F11/F12/Insert cria xique-xique/tatu/carcará.
 
 ## Testar e exportar
 
 ```bash
 dotnet test tests
-./godot.sh --headless --path . -- --input-check                    # teclas e cliques reais
+./godot.sh --headless --path . -- --input-check                    # teclas, cliques e pausa
+./godot.sh --headless --path . -- --menu-check                     # tela inicial pelo controle
 ./godot.sh --headless --fixed-fps 60 --path . -- --smoke=5000 --seed=4  # bot joga
 ./godot.sh --path . -- --bot --wave=5                              # assistir ao bot
 mkdir -p build/linux && ./godot.sh --headless --path . --export-release Linux build/linux/encourado.x86_64

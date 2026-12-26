@@ -10,6 +10,10 @@ public sealed class GameSettings
 
     public float Shake = 1, Flash = 1, Particles = 1, Blood = 1, Sfx = 0.8f, Music = 0.5f;
     public string Language = "pt_BR";
+    public bool Fullscreen;
+
+    public void ApplyWindow() =>
+        DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
 
     public static GameSettings Load()
     {
@@ -26,6 +30,7 @@ public sealed class GameSettings
         s.Sfx = Read("sfx", s.Sfx);
         s.Music = Read("music", s.Music);
         s.Language = (string)file.GetValue("options", "language", s.Language);
+        s.Fullscreen = (bool)file.GetValue("options", "fullscreen", false);
         return s;
     }
 
@@ -40,6 +45,7 @@ public sealed class GameSettings
         file.SetValue("options", "sfx", Sfx);
         file.SetValue("options", "music", Music);
         file.SetValue("options", "language", Language);
+        file.SetValue("options", "fullscreen", Fullscreen);
         Error error = file.Save(Path);
         if (error != Error.Ok) GD.PushWarning($"Não foi possível salvar as preferências: {error}");
     }

@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Encourado.Core;
 
-public enum ActionKind { None, Light, Heavy, Dodge, Dash }
+public enum ActionKind { None, Light, Heavy, Dodge, Dash, Devour }
 
 /// <summary>Intenção do jogador em um tick, já sem qualquer noção de dispositivo.</summary>
 public readonly record struct InputFrame(Vector2 Move, Vector2 Aim, ActionKind Pressed)

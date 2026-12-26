@@ -31,6 +31,24 @@ public sealed record AttackDef
     public string? NextLight { get; init; }
     public string? NextHeavy { get; init; }
 
+    /// <summary>Custo de fôlego. Sem fôlego suficiente o golpe é recusado.</summary>
+    public float Stamina { get; set; }
+    /// <summary>Fôlego devolvido uma vez por golpe que acerta alguém.</summary>
+    public float StaminaGain { get; set; }
+    /// <summary>Fração do dano causado que recupera sangue reclamável.</summary>
+    public float Reclaim { get; set; }
+    /// <summary>Quantos alvos levam dano cheio; os demais recebem CleaveFalloff do dano.</summary>
+    public int CleaveFull { get; set; } = 99;
+    public float CleaveFalloff { get; set; } = 1;
+    /// <summary>Falso: só os alvos de dano cheio são interrompidos. Separa golpe individual de controle de grupo.</summary>
+    public bool StaggersAll { get; set; }
+    /// <summary>Multiplicador contra alvos já atordoados: recompensa preparar a finalização.</summary>
+    public float StaggeredBonus { get; set; } = 1;
+    public bool BreaksGuard { get; set; }
+    /// <summary>Maior que zero: o golpe dispara um projétil em vez de atingir em arco.</summary>
+    public float ProjectileSpeed { get; set; }
+    public float ProjectileRadius { get; set; } = 5;
+
     [JsonIgnore] public int Total => Startup + Active + Recovery;
 }
 
@@ -44,6 +62,12 @@ public sealed record EnemyDef
     public int Poise { get; init; }
     public required string Attack { get; init; }
     public required float AttackRange { get; init; }
+    /// <summary>Distância que tenta manter. Zero: corpo a corpo.</summary>
+    public float KeepDistance { get; set; }
+    /// <summary>Abertura em graus da guarda frontal. Zero: não bloqueia.</summary>
+    public float GuardArc { get; set; }
+    /// <summary>Passa por cima de obstáculos enquanto não for atingido.</summary>
+    public bool Flies { get; set; }
     public int CooldownMin { get; set; } = 50;
     public int CooldownMax { get; set; } = 100;
 }
@@ -70,8 +94,38 @@ public sealed record PlayerDef
     public int DashDamage { get; set; } = 4;
     public float DashShove { get; set; } = 210;
     public int HurtInvulnerable { get; set; } = 42;
+    public float Stamina { get; set; } = 100;
+    public float StaminaRegen { get; set; } = 34;
+    public int StaminaDelay { get; set; } = 30;
+    public float DodgeStamina { get; set; } = 18;
+    public float DashStamina { get; set; } = 16;
+    /// <summary>Esquiva sem fôlego ainda sai, mas protege menos: o jogador nunca fica sem resposta.</summary>
+    public int TiredInvulnerable { get; set; } = 6;
+    public float ReclaimFraction { get; set; } = 0.7f;
+    public float ReclaimCap { get; set; } = 40;
+    public int ReclaimHold { get; set; } = 60;
+    public float ReclaimDecay { get; set; } = 14;
+    public float DevourRange { get; set; } = 44;
+    public int DevourFrames { get; set; } = 40;
+    public float DevourThreshold { get; set; } = 0.4f;
+    public float DevourHealBase { get; set; } = 5;
+    public float DevourHealThirst { get; set; } = 15;
+    public float DevourQuench { get; set; } = 32;
+    public float ThirstStart { get; set; } = 40;
+    public float ThirstPerSecond { get; set; } = 1.1f;
+    /// <summary>Em ordem crescente de From; vale a última cujo limite foi atingido.</summary>
+    public List<ThirstState> ThirstStates { get; set; } = [new ThirstState { Id = "sedento" }];
     public float AimAssistRange { get; set; } = 74;
     public float AimAssistDegrees { get; set; } = 40;
+}
+
+public sealed record ThirstState
+{
+    public required string Id { get; init; }
+    public float From { get; set; }
+    public float Damage { get; set; } = 1;
+    public float Reclaim { get; set; } = 1;
+    public float StaminaRegen { get; set; } = 1;
 }
 
 public sealed record ImpactRules
@@ -102,6 +156,10 @@ public sealed record WaveDef
 
 public sealed record ObstacleDef(string Kind, float X, float Y, float W, float H)
 {
+    /// <summary>Uma cerca viva pode barrar o passo sem barrar tiro nem visão.</summary>
+    public bool BlocksShots { get; set; } = true;
+    public bool BlocksSight { get; set; } = true;
+
     [JsonIgnore] public Box Box => new(X, Y, W, H);
 }
 
@@ -144,9 +202,13 @@ public sealed class CombatContent
         Validate();
     }
 
-    public static CombatContent Parse(string combatJson, string encounterJson) => new(
-        JsonSerializer.Deserialize(combatJson, ContentJson.Default.CombatFile) ?? throw new InvalidDataException("Combate vazio."),
-        JsonSerializer.Deserialize(encounterJson, ContentJson.Default.EncounterDef) ?? throw new InvalidDataException("Encontro vazio."));
+    public static CombatContent Parse(string combatJson, string encounterJson) => new(ReadCombat(combatJson), ReadEncounter(encounterJson));
+
+    public static CombatFile ReadCombat(string json) =>
+        JsonSerializer.Deserialize(json, ContentJson.Default.CombatFile) ?? throw new InvalidDataException("Combate vazio.");
+
+    public static EncounterDef ReadEncounter(string json) =>
+        JsonSerializer.Deserialize(json, ContentJson.Default.EncounterDef) ?? throw new InvalidDataException("Encontro vazio.");
 
     private void Validate()
     {
@@ -165,6 +227,8 @@ public sealed class CombatContent
             if (a.Startup < 1 || a.Active < 1 || a.Recovery < 1)
                 throw new InvalidDataException($"'{a.Id}' precisa de startup, active e recovery positivos.");
         }
+        if (Player.ThirstStates.Count == 0 || Player.ThirstStates[0].From > 0)
+            throw new InvalidDataException("thirstStates precisa começar em 0.");
         foreach (EnemyDef e in Enemies.Values) NeedAttack(e.Attack, e.Id);
         if (Encounter.Waves.Count == 0) throw new InvalidDataException("O encontro não tem ondas.");
         foreach (SpawnGroup g in Encounter.Waves.SelectMany(w => w.Groups))

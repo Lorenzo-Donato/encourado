@@ -30,7 +30,7 @@ public static class EnemyBrain
                 self.Velocity = Vector2.Zero;
                 if (self.StateFrame >= self.StaggerFrames) self.Enter(ActorState.Free);
                 break;
-            case ActorState.Dead:
+            case ActorState.Held or ActorState.Dead:
                 self.Velocity = Vector2.Zero;
                 break;
         }
@@ -44,8 +44,10 @@ public static class EnemyBrain
         Vector2 dir = Geometry.SafeNormalize(to, Vector2.UnitY);
         self.Facing = dir;
 
+        bool ranged = self.Def.KeepDistance > 0;
         bool ready = self.Cooldown == 0 && player.Alive && world.HasAttackSlot();
-        if (ready && distance <= self.Def.AttackRange + player.Radius)
+        bool sees = !ranged && !self.Def.Flies || world.HasSight(self.Position, player.Position);
+        if (ready && sees && distance <= self.Def.AttackRange + player.Radius)
         {
             AttackDef attack = world.Content.Attacks[self.Def.Attack];
             self.BeginAttack(attack);
@@ -54,13 +56,12 @@ public static class EnemyBrain
             return;
         }
 
+        var tangent = new Vector2(-dir.Y, dir.X) * self.OrbitSide;
+        float ring = ranged ? self.Def.KeepDistance : RingDistance;
         Vector2 wish;
-        if (ready || distance > RingDistance + 26) wish = dir;
-        else
-        {
-            var tangent = new Vector2(-dir.Y, dir.X) * self.OrbitSide;
-            wish = tangent * 0.55f + dir * Math.Clamp((distance - RingDistance) / 30f, -0.8f, 0.8f);
-        }
+        if (!ranged && ready || distance > ring + 26) wish = dir;
+        else wish = tangent * (sees ? 0.55f : 1) + dir * Math.Clamp((distance - ring) / 30f, -0.8f, 0.8f);
+        wish = world.Steer(self, Geometry.SafeNormalize(wish + world.Crowding(self), dir) * MathF.Min(1, wish.Length()));
         self.Velocity = Geometry.MoveToward(self.Velocity, wish * self.Def.Speed, 700 * CombatWorld.Dt);
     }
 
@@ -71,10 +72,13 @@ public static class EnemyBrain
         if (self.StateFrame < attack.Startup / 2)
             self.Facing = Geometry.SafeNormalize(world.Player.Position - self.Position, self.Facing);
         if (self.StateFrame == attack.Startup)
-            world.Emit(new(SimEventKind.Swing, self.Position, self.Facing, self.Id, 0, attack));
+        {
+            if (attack.ProjectileSpeed > 0) world.Fire(self, attack);
+            else world.Emit(new(SimEventKind.Swing, self.Position, self.Facing, self.Id, 0, attack));
+        }
 
         self.Velocity = self.Phase == AttackPhase.Active ? self.Facing * attack.Lunge : Vector2.Zero;
-        if (self.Phase == AttackPhase.Active) world.ResolveEnemyAttack(self, attack);
+        if (self.Phase == AttackPhase.Active && attack.ProjectileSpeed <= 0) world.ResolveEnemyAttack(self, attack);
         if (self.StateFrame >= attack.Total)
         {
             self.Enter(ActorState.Free);

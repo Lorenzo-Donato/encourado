@@ -6,31 +6,48 @@ namespace Encourado.Game;
 /// <summary>Desenha um ator da simulação. Lê o estado; nunca escreve nele.</summary>
 public sealed partial class ActorView : Node2D
 {
-    private const int FrameSize = 48;
     private readonly Sprite2D _sprite = new();
-    private readonly string _sheet;
+    /// <summary>Cópia do jogador por cima de tudo: some sobre ele mesmo e aparece através da horda.</summary>
+    private readonly Sprite2D? _ghost;
+    private SpriteSheet _sheet;
     private ShaderMaterial _material = null!;
-    private float _flash, _squash, _walk;
+    private float _flash, _squash, _walk, _veil = 1, _lift;
     private Color _flashColor = new(1, 0.95f, 0.85f);
+
+    /// <summary>Mostra o sinal de que este inimigo pode ser devorado agora.</summary>
+    public bool Devourable { get; set; }
+    /// <summary>Está na frente do jogador e deve deixá-lo visível.</summary>
+    public bool Covering { get; set; }
+    public float Height => _sheet.Data.Height;
 
     public Actor Actor { get; }
 
     public ActorView(Actor actor, string sheet)
     {
         Actor = actor;
-        _sheet = sheet;
+        _sheet = SpriteSheet.Get(sheet);
+        if (actor is Player) _ghost = new Sprite2D { ZIndex = 5 };
     }
 
     public override void _Ready()
     {
-        var texture = GD.Load<Texture2D>($"res://assets/sprites/{_sheet}.png");
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://presentation/shaders/actor.gdshader") };
-        _sprite.Texture = texture;
-        _sprite.Hframes = texture.GetWidth() / FrameSize;
-        _sprite.Vframes = texture.GetHeight() / FrameSize;
-        _sprite.Offset = new Vector2(0, -19);
         _sprite.Material = _material;
         AddChild(_sprite);
+        if (_ghost is not null) { _ghost.Material = _material; AddChild(_ghost); }
+        Wear(_sheet);
+    }
+
+    /// <summary>Troca a aparência sem mexer na simulação.</summary>
+    public void Wear(SpriteSheet sheet)
+    {
+        _sheet = sheet;
+        _sprite.Frame = 0;
+        _sprite.Texture = sheet.Texture;
+        _sprite.Hframes = sheet.Columns;
+        _sprite.Vframes = SpriteSheet.Directions;
+        _sprite.Offset = new Vector2(0, sheet.Data.Cell / 2f - sheet.Data.Feet + 5);
+        _material.SetShaderParameter("rows", (float)SpriteSheet.Directions);
     }
 
     public void Flash(float amount, Color color)
@@ -47,10 +64,7 @@ public sealed partial class ActorView : Node2D
         _squash = Mathf.MoveToward(_squash, 0, delta * 1.8f);
 
         Vector2 f = Actor.Facing.ToGodot();
-        bool side = Mathf.Abs(f.X) > Mathf.Abs(f.Y) * 0.8f;
-        int row = side ? 1 : f.Y > 0 ? 0 : 2;
-        _sprite.FlipH = side && f.X < 0;
-        _sprite.Frame = row * _sprite.Hframes + PickColumn(delta);
+        _sprite.Frame = Row * _sheet.Columns + PickColumn(delta);
 
         float stretch = Actor.State is ActorState.Dashing or ActorState.Dodging ? 0.16f : 0;
         float anticipation = Actor.Phase == AttackPhase.Startup ? 0.07f : 0;
@@ -60,18 +74,38 @@ public sealed partial class ActorView : Node2D
         _sprite.Position = Actor.Hitstop > 0 && Actor.State is ActorState.Staggered or ActorState.Dead && Actor.Hitstop > 0
             ? new Vector2(Actor.Hitstop % 2 == 0 ? 1.5f : -1.5f, 0) : Vector2.Zero;
 
+        _lift = Mathf.MoveToward(_lift, Actor is Enemy { Airborne: true } ? Actor.Phase == AttackPhase.Active ? 4 : 20 : 0, delta * 130);
+        _sprite.Position += new Vector2(0, -_lift - (_lift > 10 ? 2 * Mathf.Sin(Time.GetTicksMsec() / 190f + Actor.Id) : 0));
+
         float hidden = 0, opacity = 1;
-        _sprite.Rotation = 0;
+        _sprite.Rotation = Actor.State switch
+        {
+            ActorState.Staggered => (Actor.Knock.X >= 0 ? 0.16f : -0.16f) * (1 - Actor.StateFrame / (float)Math.Max(1, Actor.StaggerFrames)),
+            ActorState.Dashing or ActorState.Dodging => f.X * 0.22f,
+            ActorState.Held => 0.25f * Mathf.Sin(Actor.Id + Time.GetTicksMsec() / 45f) * 0.4f,
+            _ => 0,
+        };
         if (Actor.State == ActorState.Spawning)
         {
-            hidden = 1 - Actor.StateFrame / (float)EnemyBrain.SpawnFrames;
-            _sprite.Position = new Vector2(0, hidden * 40);
+            float left = 1 - Actor.StateFrame / (float)EnemyBrain.SpawnFrames;
+            if (Actor is Enemy { Def.Flies: true })
+            {
+                // Quem voa desce do céu; o resto sai da terra.
+                opacity = 1 - left;
+                _sprite.Position += new Vector2(0, -left * 90);
+            }
+            else
+            {
+                hidden = left;
+                _sprite.Position = new Vector2(0, hidden * 40);
+            }
         }
         else if (Actor.State == ActorState.Dead)
         {
             float t = Mathf.Min(1, Actor.StateFrame / 9f);
             _sprite.Rotation = t * Mathf.Pi / 2 * (Actor.Knock.X < 0 || f.X > 0 ? -1 : 1);
             _sprite.Position += new Vector2(0, -4 * t - 14 * Mathf.Sin(t * Mathf.Pi));
+            if (Actor is Enemy) ZIndex = -1;
             if (Actor is Enemy) opacity = 1 - Mathf.Clamp((Actor.StateFrame - 28) / 17f, 0, 1);
         }
         else if (Actor is Player && Actor.Invulnerable > 0 && Actor.State != ActorState.Dodging)
@@ -79,10 +113,18 @@ public sealed partial class ActorView : Node2D
         else if (Actor.State == ActorState.Dodging)
             opacity = 0.7f;
 
-        _material.SetShaderParameter("flash", _flash);
+        _veil = Mathf.MoveToward(_veil, Covering ? 0.42f : 1, delta * 6);
+        opacity *= _veil;
+        _material.SetShaderParameter("flash", _flash * 0.8f);
         _material.SetShaderParameter("flash_color", _flashColor);
         _material.SetShaderParameter("hidden", hidden);
         _sprite.Modulate = new Color(1, 1, 1, opacity);
+        if (_ghost is not null)
+        {
+            (_ghost.Texture, _ghost.Hframes, _ghost.Vframes, _ghost.Frame) = (_sprite.Texture, _sprite.Hframes, _sprite.Vframes, _sprite.Frame);
+            (_ghost.Offset, _ghost.Position, _ghost.Rotation, _ghost.Scale) = (_sprite.Offset, _sprite.Position, _sprite.Rotation, _sprite.Scale);
+            _ghost.Modulate = new Color(1, 1, 1, opacity * 0.6f);
+        }
         QueueRedraw();
     }
 
@@ -96,11 +138,27 @@ public sealed partial class ActorView : Node2D
         if (Actor is Player) DrawArc(Vector2.Zero, r + 5, 0, Mathf.Tau, 28, new Color(0.62f, 0.05f, 0.1f, 0.9f), 2);
         DrawSetTransform(Vector2.Zero);
         if (Actor is Player) DrawAimMark(Actor.Facing.ToGodot());
-        if (Actor is Enemy && Actor.Health < Actor.MaxHealth && Actor.MaxHealth > 60)
+        float top = -_sheet.Data.Height - 2 - _lift;
+        if (Actor is Enemy { State: not ActorState.Held } && Actor.Health < Actor.MaxHealth && Actor.MaxHealth > 50)
         {
-            float w = 30, top = -48;
+            const float w = 30;
             DrawRect(new Rect2(-w / 2 - 1, top - 1, w + 2, 5), new Color(0.07f, 0.03f, 0.05f));
             DrawRect(new Rect2(-w / 2, top, w * Actor.Health / Actor.MaxHealth, 3), new Color(0.76f, 0.13f, 0.16f));
+        }
+        if (Devourable)
+        {
+            // Gota de sangue: este dá para devorar.
+            float y = top - 7 + Mathf.Sin(Time.GetTicksMsec() / 120f) * 1.5f;
+            var dark = new Color(0.1f, 0.02f, 0.04f);
+            DrawColoredPolygon([new(0, y - 7), new(5, y + 1), new(-5, y + 1)], dark);
+            DrawCircle(new Vector2(0, y + 1), 5, dark);
+            DrawColoredPolygon([new(0, y - 5), new(3.4f, y + 1), new(-3.4f, y + 1)], new Color(0.92f, 0.12f, 0.16f));
+            DrawCircle(new Vector2(0, y + 1), 3.4f, new Color(0.92f, 0.12f, 0.16f));
+        }
+        if (Actor is Enemy { Guarding: true } guard)
+        {
+            float half = Mathf.DegToRad(guard.Def.GuardArc) / 2, angle = Actor.Facing.ToGodot().Angle();
+            DrawArc(new Vector2(0, -6), r + 8, angle - half, angle + half, 14, new Color(0.98f, 0.86f, 0.55f, 0.75f), 2);
         }
     }
 
@@ -112,18 +170,37 @@ public sealed partial class ActorView : Node2D
 
     private int PickColumn(float delta)
     {
-        switch (Actor.State)
-        {
-            case ActorState.Attacking: return Actor.Phase == AttackPhase.Startup ? 3 : 4;
-            case ActorState.Staggered or ActorState.Dead: return 5;
-            case ActorState.Dashing: return 4;
-            case ActorState.Dodging: return 3;
-        }
+        if (Actor.State is ActorState.Attacking && Actor.Attack is { } attack) return AttackColumn(attack);
+        if (Actor.State is ActorState.Devouring) return Peak("light");
+        if (Actor.State is ActorState.Dashing) return Column("walk", 2);
+        if (Actor.State is not ActorState.Free) return 0;
         float speed = Actor.Velocity.Length();
+        // Quem voa bate as asas mesmo parado.
+        if (Actor is Enemy { Def.Flies: true }) return Column("walk", (int)(Time.GetTicksMsec() / 75 + (ulong)Actor.Id));
         if (speed < 14) { _walk = 0; return 0; }
-        _walk += speed * delta / 15;
-        return ((int)_walk % 4) switch { 0 => 1, 2 => 2, _ => 0 };
+        // O passo avança com a distância percorrida, então os pés não patinam.
+        _walk += speed * delta / (_sheet.Data.Height * 0.15f);
+        return Column("walk", (int)_walk);
     }
+
+    /// <summary>Preparação termina no quadro de impacto exatamente quando o golpe fica ativo.</summary>
+    private int AttackColumn(AttackDef attack)
+    {
+        string name = Actor is Player && attack.Commit ? "heavy" : "light";
+        if (_sheet.Find(name) is not { } anim) return 0;
+        int peak = anim.Peak[Row];
+        int t = Actor.StateFrame, after = anim.Count - peak - 1;
+        int frame = t < attack.Startup ? peak * t / attack.Startup
+            : t < attack.Startup + attack.Active ? peak
+            : peak + 1 + after * (t - attack.Startup - attack.Active) / attack.Recovery;
+        return anim.Start + Math.Clamp(frame, 0, anim.Count - 1);
+    }
+
+    private int Row => SpriteSheet.Row(Actor.Facing.ToGodot());
+
+    private int Column(string name, int frame) => _sheet.Find(name) is { } a ? a.Start + frame % a.Count : 0;
+
+    private int Peak(string name) => _sheet.Find(name) is { } a ? a.Start + a.Peak[Row] : 0;
 }
 
 public static class VectorExtensions

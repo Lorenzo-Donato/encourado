@@ -5,7 +5,7 @@ namespace Encourado.Game;
 
 /// <summary>
 /// Arena experimental da Milestone 1. Liga entrada, simulação e apresentação.
-/// Argumentos após "--": --bot, --smoke=TICKS, --shots=PASTA, --seed=N, --wave=N, --input-check.
+/// Argumentos após "--": --bot, --smoke=TICKS, --shots=PASTA, --seed=N, --wave=N, --skin=N, --input-check, --overview (mapa inteiro, para capturas).
 /// </summary>
 public sealed partial class Sandbox : Node2D
 {
@@ -14,7 +14,13 @@ public sealed partial class Sandbox : Node2D
     private static readonly Color HitFlash = new(1, 0.95f, 0.85f), HurtFlash = new(1, 0.25f, 0.2f);
     private static readonly int[] ShotTicks = [90, 260, 420, 640, 900, 1300];
 
+    /// <summary>Propostas visuais do protagonista, em avaliação pelos criadores.</summary>
+    private static readonly string[] Skins = ["encourado_p1", "encourado_p2", "encourado_p3"];
+
     private readonly Dictionary<int, ActorView> _views = [];
+    private readonly List<Sprite2D> _obstacles = [];
+    private readonly HashSet<string> _met = [];
+    private bool _dev;
     private readonly GameSettings _settings = GameSettings.Load();
     private readonly DesktopInput _desktop = new();
     private IPlayerInput _input = null!;
@@ -28,7 +34,7 @@ public sealed partial class Sandbox : Node2D
     private Hud _hud = null!;
     private PauseMenu _pause = null!;
     private AudioDirector _audio = null!;
-    private int _slow = 1, _slowCounter, _deadTicks, _smokeTicks, _ticks;
+    private int _skin, _slow = 1, _slowCounter, _deadTicks, _smokeTicks, _ticks;
     private bool _frozen, _stepOnce, _showStats;
     private double _worstStepMs;
     private string? _shots;
@@ -41,12 +47,15 @@ public sealed partial class Sandbox : Node2D
         int seed = args.TryGetValue("seed", out string? s) ? s.ToInt() : (int)(GD.Randi() & 0x7fffffff);
         _smokeTicks = args.TryGetValue("smoke", out string? t) ? Math.Max(1, t.ToInt()) : 0;
         _shots = args.GetValueOrDefault("shots");
+        _dev = OS.IsDebugBuild() || args.ContainsKey("dev");
         bool automated = _smokeTicks > 0 || _shots is not null;
         _input = automated || args.ContainsKey("bot") ? new BotInput(seed) : _desktop;
 
         _world = new CombatWorld(LoadContent(), seed);
         if (args.TryGetValue("wave", out string? wave)) _world.RestartWave(wave.ToInt() - 1);
+        if (args.TryGetValue("skin", out string? skin)) _skin = Math.Clamp(skin.ToInt() - 1, 0, Skins.Length - 1);
         BuildScene();
+        if (args.ContainsKey("overview")) _camera.Zoom = Vector2.One * 0.55f;
         if (args.ContainsKey("input-check")) CheckInput();
     }
 
@@ -59,23 +68,35 @@ public sealed partial class Sandbox : Node2D
         AddChild(_ground);
         AddChild(_telegraphs = new TelegraphView { World = _world });
         AddChild(_actors = new Node2D { YSortEnabled = true });
-        foreach (ObstacleDef o in _world.Content.Encounter.Obstacles)
-        {
-            var texture = GD.Load<Texture2D>($"res://assets/tiles/{o.Kind}.png");
-            _actors.AddChild(new Sprite2D
-            {
-                Texture = texture, Position = new Vector2(o.X + o.W / 2, o.Y + o.H),
-                Offset = new Vector2(0, -texture.GetHeight() / 2f + 3),
-            });
-        }
-        AddChild(_effects = new EffectsView { Settings = _settings, Ground = _ground });
+        BuildObstacles();
+        foreach (EnemyDef e in _world.Content.Enemies.Values) SpriteSheet.Get(e.Id);
+        AddChild(_effects = new EffectsView { Settings = _settings, Ground = _ground, World = _world });
         AddChild(_debugView = new DebugView { World = _world });
         AddChild(_camera = new CameraRig { Settings = _settings });
         AddChild(_hud = new Hud());
         AddChild(_audio = new AudioDirector { Settings = _settings });
-        AddChild(_pause = new PauseMenu { Settings = _settings, Restart = () => Restart(0) });
+        AddChild(_pause = new PauseMenu { Settings = _settings, Restart = () => Restart(0), ToTitle = () => GetTree().ChangeSceneToFile("res://chapters/title/title.tscn") });
         _camera.Snap(_world.Player.Position.ToGodot());
     }
+
+    private void BuildObstacles()
+    {
+        foreach (Sprite2D old in _obstacles) old.QueueFree();
+        _obstacles.Clear();
+        foreach (ObstacleDef o in _world.Content.Encounter.Obstacles)
+        {
+            var texture = GD.Load<Texture2D>($"res://assets/tiles/{o.Kind}.png");
+            var sprite = new Sprite2D
+            {
+                Texture = texture, Position = new Vector2(o.X + o.W / 2, o.Y + o.H),
+                Offset = new Vector2(0, -texture.GetHeight() / 2f + 3),
+            };
+            _obstacles.Add(sprite);
+            _actors.AddChild(sprite);
+        }
+    }
+
+    public override void _ExitTree() => SpriteSheet.Unload();
 
     public override void _PhysicsProcess(double delta)
     {
@@ -88,8 +109,8 @@ public sealed partial class Sandbox : Node2D
         ulong started = Time.GetTicksUsec();
         _world.Step(input);
         _worstStepMs = Math.Max(_worstStepMs * 0.99, (Time.GetTicksUsec() - started) / 1000.0);
-        foreach (SimEvent e in _world.Events) React(e);
         SyncViews();
+        foreach (SimEvent e in _world.Events) React(e);
 
         _deadTicks = _world.Player.Alive ? 0 : _deadTicks + 1;
         bool wantsRetry = _input is BotInput || input.Pressed is ActionKind.Light or ActionKind.Heavy;
@@ -103,7 +124,15 @@ public sealed partial class Sandbox : Node2D
         float dt = (float)delta;
         bool realtime = _slow == 1 && !_frozen;
         float alpha = realtime ? (float)Engine.GetPhysicsInterpolationFraction() : 1;
-        foreach (ActorView v in _views.Values) v.Sync(alpha, dt);
+        Enemy? prey = _world.FindDevourable();
+        foreach (ActorView v in _views.Values)
+        {
+            v.Devourable = v.Actor == prey;
+            v.Covering = v.Actor is Enemy { Alive: true } && Hides(v.Position, v.Height, 20 + v.Actor.Radius);
+            v.Sync(alpha, dt);
+        }
+        foreach (Sprite2D o in _obstacles)
+            o.Modulate = new Color(1, 1, 1, Mathf.MoveToward(o.Modulate.A, Hides(o.Position, o.Texture.GetHeight(), o.Texture.GetWidth() / 2f) ? 0.5f : 1, dt * 5));
         _effects.Advance(_frozen ? 0 : dt / _slow);
         _telegraphs.QueueRedraw();
         if (_debugView.Visible) _debugView.QueueRedraw();
@@ -122,6 +151,15 @@ public sealed partial class Sandbox : Node2D
         if (e.IsActionPressed("pause")) { _pause.Toggle(); return; }
         if (e.IsActionPressed("restart")) { Restart(null); return; }
         if (e is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (key.Keycode == Key.F10)
+        {
+            // Fica fora do modo dev: é a comparação de propostas do Encourado para os criadores.
+            _skin = (_skin + 1) % Skins.Length;
+            _views[0].Wear(SpriteSheet.Get(Skins[_skin]));
+            _hud.Announce(Tr("SKIN_" + (_skin + 1)));
+            return;
+        }
+        if (!_dev) return;
         switch (key.Keycode)
         {
             case Key.F1: _debugView.Visible = !_debugView.Visible; break;
@@ -129,11 +167,21 @@ public sealed partial class Sandbox : Node2D
             case Key.F3: _slow = _slow == 1 ? 4 : 1; break;
             case Key.F4: if (_frozen) _stepOnce = true; else _frozen = true; break;
             case Key.F5: if (_frozen) _frozen = false; else _world.GodMode = !_world.GodMode; break;
-            case Key.F6: _world.SpawnEnemy("esfomeado"); break;
-            case Key.F7: _world.SpawnEnemy("ossada"); break;
+            case Key.F6: _world.SpawnEnemy("caititu"); break;
+            case Key.F7: _world.SpawnEnemy("boi"); break;
             case Key.F8: ReloadContent(); break;
+            case Key.F11: _world.SpawnEnemy("xiquexique"); break;
+            case Key.Insert: _world.SpawnEnemy("carcara"); break;
+            case Key.F12: _world.SpawnEnemy("peba"); break;
             case Key.F9: _world.KillAllEnemies(); break;
         }
+    }
+
+    /// <summary>Algo nesta posição, com esta altura e meia largura, tampa o Encourado?</summary>
+    private bool Hides(Vector2 at, float height, float halfWidth)
+    {
+        Vector2 d = at - _world.Player.Position.ToGodot();
+        return d.Y > 1 && d.Y < height * 0.85f && Mathf.Abs(d.X) < halfWidth;
     }
 
     private void Restart(int? wave)
@@ -153,6 +201,9 @@ public sealed partial class Sandbox : Node2D
         try
         {
             _world.ReplaceContent(LoadContent());
+            BuildObstacles();
+            _ground.Encounter = _world.Content.Encounter;
+            _ground.QueueRedraw();
             Restart(null);
             _hud.Announce("JSON OK");
         }
@@ -165,7 +216,7 @@ public sealed partial class Sandbox : Node2D
 
     private void SyncViews()
     {
-        if (!_views.ContainsKey(0)) AddView(_world.Player, "encourado");
+        if (!_views.ContainsKey(0)) AddView(_world.Player, Skins[_skin]);
         foreach (Enemy e in _world.Enemies)
             if (!_views.ContainsKey(e.Id)) AddView(e, e.Def.Id);
         if (_views.Count == _world.Enemies.Count + 1) return;
@@ -176,6 +227,9 @@ public sealed partial class Sandbox : Node2D
             _views.Remove(id);
         }
     }
+
+    /// <summary>Planta solta seiva, não sangue.</summary>
+    private static bool IsPlant(ActorView? view) => view?.Actor is Enemy { Def.Id: "xiquexique" };
 
     private void AddView(Actor actor, string sheet)
     {
@@ -194,7 +248,7 @@ public sealed partial class Sandbox : Node2D
         {
             case SimEventKind.Swing:
                 _effects.AddSlash(at, dir, e.Attack!, e.ActorId == 0);
-                if (e.Attack!.Id is "dash_heavy" or "ossada_slam")
+                if (e.Attack!.Id is "dash_heavy" or "boi_marrada" or "heavy")
                 {
                     _effects.AddRing(at, e.Attack.Range + 8, new Color(0.95f, 0.76f, 0.5f));
                     _camera.Kick(0.25f);
@@ -202,13 +256,13 @@ public sealed partial class Sandbox : Node2D
                 break;
             case SimEventKind.Hit:
                 view?.Flash(_settings.Flash, HitFlash);
-                _effects.AddBlood(at, dir, 5 + e.Value / 4, 90 + e.Value * 4);
+                _effects.AddBlood(at, dir, 5 + e.Value / 4, 90 + e.Value * 4, IsPlant(view));
                 _effects.AddNumber(at, e.Value, e.Value >= 20);
                 _camera.Kick(e.Attack?.Shake ?? 0.06f);
                 break;
             case SimEventKind.Kill:
-                _effects.AddBlood(at, dir, 18, 210);
-                if (_settings.Blood > 0) _ground.Stain(at, 6, new Color(0.36f, 0.06f, 0.1f, 0.55f * _settings.Blood));
+                _effects.AddBlood(at, dir, 18, 210, IsPlant(view));
+                if (_settings.Blood > 0 && !IsPlant(view)) _ground.Stain(at, 6, new Color(0.36f, 0.06f, 0.1f, 0.55f * _settings.Blood));
                 break;
             case SimEventKind.PlayerHurt or SimEventKind.PlayerDied:
                 view?.Flash(_settings.Flash, HurtFlash);
@@ -218,9 +272,31 @@ public sealed partial class Sandbox : Node2D
                 _camera.Kick(e.Attack?.Shake ?? 0.4f);
                 break;
             case SimEventKind.Evaded: _effects.AddRing(at, 26, new Color(0.6f, 0.85f, 0.9f)); break;
+            case SimEventKind.Denied: _hud.Deny(); break;
+            case SimEventKind.Blocked:
+                _effects.AddSpark(at + new Vector2(0, -10), dir);
+                _effects.AddRing(at, 16, new Color(1, 0.88f, 0.55f));
+                break;
+            case SimEventKind.GuardBroken:
+                _effects.AddSpark(at + new Vector2(0, -10), dir);
+                _effects.AddRing(at, 34, new Color(1, 0.7f, 0.35f));
+                _camera.Kick(0.35f);
+                break;
+            case SimEventKind.Reclaimed: _effects.AddReclaim(at, e.Value); break;
+            case SimEventKind.DevourStarted: _effects.AddBlood(at, -dir, 10, 60); break;
+            case SimEventKind.Devoured:
+                _effects.AddBlood(at, -dir, 24, 120);
+                _effects.AddReclaim(_world.Player.Position.ToGodot(), e.Value);
+                _effects.AddRing(_world.Player.Position.ToGodot(), 30, new Color(0.9f, 0.15f, 0.2f));
+                _camera.Kick(0.3f);
+                break;
+            case SimEventKind.ShotBroken: _effects.AddSpark(at + new Vector2(0, -8), dir); break;
             case SimEventKind.Dodge: _effects.AddDust(at, -dir, 7); break;
             case SimEventKind.Dash: _effects.AddDust(at, -dir, 14); break;
-            case SimEventKind.Spawn: _effects.AddDust(at, Vector2.Up, 10); break;
+            case SimEventKind.Spawn:
+                _effects.AddDust(at, Vector2.Up, 10);
+                if (view?.Actor is Enemy newcomer && _met.Add(newcomer.Def.Id)) _hud.Introduce(newcomer.Def.Id);
+                break;
             case SimEventKind.WallSlam:
                 _effects.AddRing(at, 24, new Color(0.95f, 0.8f, 0.6f));
                 _effects.AddDust(at, dir, 14);
@@ -239,7 +315,8 @@ public sealed partial class Sandbox : Node2D
         return !_showStats ? flags : flags +
             $"FPS {Engine.GetFramesPerSecond()}  sim pior {_worstStepMs:F2} ms  inimigos {_world.AliveEnemies} (+{_world.Director.Remaining})\n" +
             $"{p.State} {p.StateFrame} {p.Attack?.Id} {p.Phase}  buffer {p.Buffered}\n" +
-            $"combo máx {_world.BestCombo}  dano recebido {_world.DamageTaken}\nF1 caixas  F3 lento  F4 quadro  F5 invencível  F6/F7 inimigos  F8 recarrega JSON  F9 mata todos";
+            $"fôlego {p.Stamina:F0}  sede {p.Thirst:F0} ({p.ThirstState.Id})  reclamável {p.Reclaimable:F0}  recuperado {_world.Reclaimed}  devorados {_world.Devours}  tiros {_world.Projectiles.Count}\n" +
+            $"combo máx {_world.BestCombo}  dano recebido {_world.DamageTaken}\nF1 caixas  F3 lento  F4 quadro  F5 invencível  F6/F7 inimigos  F11/F12 mais inimigos  F8 recarrega JSON  F9 mata todos  F10 visual";
     }
 
     /// <summary>Injeta teclas e cliques reais e confere se cada um vira a ação certa na simulação.</summary>
@@ -257,16 +334,34 @@ public sealed partial class Sandbox : Node2D
             ("mouse direito", M(MouseButton.Right), p => p.Attack?.Id == "heavy"),
             ("espaço", K(Key.Space), p => p.State == ActorState.Dodging), ("shift", K(Key.Shift), p => p.State == ActorState.Dashing),
             ("controle X", P(JoyButton.X), p => p.Attack?.Id == "light_1"), ("controle A", P(JoyButton.A), p => p.State == ActorState.Dodging),
+            ("E", K(Key.E), p => p.State == ActorState.Devouring), ("controle LB", P(JoyButton.LeftShoulder), p => p.State == ActorState.Devouring),
         ];
         int failures = 0;
         foreach ((string name, InputEvent e, Func<Player, bool> expected) in cases)
         {
             Restart(null);
+            if (name is "E" or "controle LB")
+            {
+                Enemy prey = _world.SpawnEnemy("caititu", _world.Player.Position + new System.Numerics.Vector2(26, 0));
+                for (int i = 0; i < EnemyBrain.SpawnFrames + 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+                prey.Health = 5;
+            }
             Send(e, true);
             bool ok = false;
             for (int i = 0; i < 12; i++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); ok |= expected(_world.Player); }
             Send(e, false);
             for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            GD.Print($"{(ok ? "ok   " : "FALHA")} {name}");
+            if (!ok) failures++;
+        }
+        foreach ((string name, InputEvent e, bool open) in new[]
+            { ("Start pausa", P(JoyButton.Start), true), ("Start retoma", P(JoyButton.Start), false), ("Esc pausa", K(Key.Escape), true), ("controle B retoma", P(JoyButton.B), false) })
+        {
+            Send(e, true);
+            for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Send(e, false);
+            for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            bool ok = GetTree().Paused == open && _pause.Visible == open;
             GD.Print($"{(ok ? "ok   " : "FALHA")} {name}");
             if (!ok) failures++;
         }

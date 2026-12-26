@@ -2,6 +2,17 @@ using System.Numerics;
 
 namespace Encourado.Core;
 
+public sealed class Projectile
+{
+    public required int Id { get; init; }
+    public required AttackDef Attack { get; init; }
+    public Vector2 Position;
+    public Vector2 PreviousPosition;
+    public Vector2 Velocity;
+    public int Life = 240;
+    public bool Spent;
+}
+
 /// <summary>
 /// Simulação completa do combate, sem dependência da engine. Avança 1/60 s por Step;
 /// mesma semente e mesmas entradas produzem sempre o mesmo resultado.
@@ -13,6 +24,8 @@ public sealed class CombatWorld
     private const int ComboTimeout = 110;
 
     private readonly List<Enemy> _enemies = [];
+    private readonly List<Projectile> _projectiles = [];
+    private readonly List<Enemy> _struck = [];
     private readonly List<SimEvent> _events = [];
     private int _nextId = 1;
     private int _comboTimer;
@@ -20,6 +33,7 @@ public sealed class CombatWorld
     public CombatContent Content { get; private set; }
     public Player Player { get; private set; }
     public IReadOnlyList<Enemy> Enemies => _enemies;
+    public IReadOnlyList<Projectile> Projectiles => _projectiles;
     /// <summary>Eventos do último Step.</summary>
     public IReadOnlyList<SimEvent> Events => _events;
     public WaveDirector Director { get; private set; }
@@ -30,6 +44,8 @@ public sealed class CombatWorld
     public int Combo { get; private set; }
     public int BestCombo { get; private set; }
     public int DamageTaken { get; private set; }
+    public int Reclaimed { get; private set; }
+    public int Devours { get; private set; }
     public bool GodMode { get; set; }
     public bool SpawningEnabled { get; set; } = true;
     public int AliveEnemies => _enemies.Count(e => e.Alive);
@@ -57,6 +73,7 @@ public sealed class CombatWorld
         Integrate(Player);
         foreach (Enemy e in _enemies) Integrate(e);
         ResolveBowling();
+        UpdateProjectiles();
         SeparateActors();
 
         _enemies.RemoveAll(e => !e.Alive && e.StateFrame > EnemyBrain.CorpseFrames);
@@ -68,6 +85,7 @@ public sealed class CombatWorld
     public void RestartWave(int? wave = null)
     {
         _enemies.Clear();
+        _projectiles.Clear();
         Player = CreatePlayer();
         Combo = 0;
         Director.StartAt(wave ?? Director.WaveIndex);
@@ -101,13 +119,121 @@ public sealed class CombatWorld
 
     public void KillAllEnemies()
     {
-        foreach (Enemy e in _enemies) if (e.Alive) Kill(e, Vector2.UnitY, null);
+        foreach (Enemy e in _enemies) if (e.Alive && e.State != ActorState.Held) Kill(e, Vector2.UnitY, null);
     }
 
-    internal void Emit(in SimEvent e) => _events.Add(e);
+    internal void Emit(in SimEvent e)
+    {
+        if (e.Kind == SimEventKind.Reclaimed) Reclaimed += e.Value;
+        if (e.Kind == SimEventKind.Devoured) Devours++;
+        _events.Add(e);
+    }
 
-    internal void HealPlayer(float fraction) =>
-        Player.Health = Math.Min(Player.MaxHealth, Player.Health + (int)(Player.MaxHealth * fraction));
+    /// <summary>Inimigo fraco o bastante para ser devorado, o mais perto primeiro.</summary>
+    public Enemy? FindDevourable() => _enemies.Where(CanDevour).MinBy(e => Vector2.DistanceSquared(e.Position, Player.Position));
+
+    public bool CanDevour(Enemy e) => CanBeHit(e) && e.State != ActorState.Held
+        && e.Health <= e.MaxHealth * Content.Player.DevourThreshold
+        && Vector2.Distance(e.Position, Player.Position) <= Content.Player.DevourRange + e.Radius
+        && HasReach(Player.Position, e.Position);
+
+    internal void KillDevoured(Enemy e, Vector2 dir) => Kill(e, dir, null);
+
+    public bool HasSight(Vector2 from, Vector2 to)
+    {
+        foreach (ObstacleDef o in Content.Encounter.Obstacles)
+            if (o.BlocksSight && Geometry.SegmentHitsBox(from, to, o.Box)) return false;
+        return true;
+    }
+
+    /// <summary>Golpes e mordidas não atravessam o que barra tiros.</summary>
+    public bool HasReach(Vector2 from, Vector2 to)
+    {
+        foreach (ObstacleDef o in Content.Encounter.Obstacles)
+            if (o.BlocksShots && Geometry.SegmentHitsBox(from, to, o.Box)) return false;
+        return true;
+    }
+
+    /// <summary>Contorna obstáculos à frente. O lado escolhido vale até o caminho direto abrir, para não oscilar nas quinas.</summary>
+    internal Vector2 Steer(Enemy self, Vector2 wish)
+    {
+        if (wish.LengthSquared() < 0.01f || self.Airborne) return wish;
+        if (self.DetourBox is { } around && !Geometry.SegmentHitsBox(self.Position, Player.Position, around.Box, self.Radius + 1))
+        {
+            self.DetourSide = 0;
+            self.DetourBox = null;
+        }
+
+        ObstacleDef? block = self.DetourBox;
+        Vector2 ahead = self.Position + Vector2.Normalize(wish) * 34;
+        foreach (ObstacleDef o in Content.Encounter.Obstacles)
+            if (o != block && Geometry.SegmentHitsBox(self.Position, ahead, o.Box, self.Radius + 1)) { block = o; self.DetourSide = 0; break; }
+        if (block is null) return wish;
+
+        // Segue o contorno da caixa: para fora se encostado, tangente a ela caso contrário.
+        Box b = block.Box;
+        var closest = new Vector2(Math.Clamp(self.Position.X, b.X, b.X + b.W), Math.Clamp(self.Position.Y, b.Y, b.Y + b.H));
+        Vector2 away = Geometry.SafeNormalize(self.Position - closest, Geometry.SafeNormalize(self.Position - b.Center, Vector2.UnitY));
+        if (Vector2.Distance(self.Position, closest) > self.Radius + 40) { self.DetourBox = null; self.DetourSide = 0; return wish; }
+        var tangent = new Vector2(-away.Y, away.X);
+        if (self.DetourSide == 0)
+        {
+            float lean = Vector2.Dot(tangent, wish);
+            self.DetourSide = MathF.Abs(lean) < 0.15f ? self.OrbitSide : MathF.Sign(lean);
+            self.DetourBox = block;
+        }
+        float gap = Vector2.Distance(self.Position, closest) - self.Radius;
+        return Geometry.SafeNormalize(tangent * self.DetourSide + away * Math.Clamp((5 - gap) / 8, -0.5f, 0.6f), tangent) * wish.Length();
+    }
+
+    /// <summary>Afasta de vizinhos próximos para que a horda cerque em vez de empilhar.</summary>
+    internal Vector2 Crowding(Enemy self)
+    {
+        Vector2 push = Vector2.Zero;
+        foreach (Enemy e in _enemies)
+        {
+            if (e == self || !e.Alive) continue;
+            Vector2 d = self.Position - e.Position;
+            float room = self.Radius + e.Radius + 12, len = d.Length();
+            if (len < room && len > 0.01f) push += d / len * (1 - len / room);
+        }
+        return push * 0.9f;
+    }
+
+    public void Fire(Enemy shooter, AttackDef attack)
+    {
+        Vector2 at = shooter.Position + shooter.Facing * (shooter.Radius + 4);
+        _projectiles.Add(new Projectile { Id = _nextId++, Attack = attack, Position = at, PreviousPosition = at, Velocity = shooter.Facing * attack.ProjectileSpeed });
+        Emit(new(SimEventKind.ShotFired, at, shooter.Facing, shooter.Id, 0, attack));
+    }
+
+    private void UpdateProjectiles()
+    {
+        foreach (Projectile p in _projectiles)
+        {
+            p.PreviousPosition = p.Position;
+            p.Position += p.Velocity * Dt;
+            Vector2 dir = Vector2.Normalize(p.Velocity);
+            bool blocked = Content.Encounter.Obstacles.Any(o => o.BlocksShots && Geometry.SegmentHitsBox(p.PreviousPosition, p.Position, o.Box));
+            bool outside = p.Position.X < 0 || p.Position.Y < 0 || p.Position.X > Arena.W || p.Position.Y > Arena.H;
+            bool swatted = Player.Phase == AttackPhase.Active && Geometry.ArcHitsCircle(
+                Player.Position, Player.Facing, Player.Attack!.Range, Player.Attack.Arc, p.Position, p.Attack.ProjectileRadius);
+            if (blocked || outside || swatted || --p.Life <= 0)
+            {
+                p.Spent = true;
+                Emit(new(SimEventKind.ShotBroken, p.Position, -dir));
+                continue;
+            }
+            if (!Player.Alive || Vector2.Distance(p.Position, Player.Position) > Player.Radius + p.Attack.ProjectileRadius) continue;
+            // Esquivar atravessa o tiro em vez de destruí-lo.
+            if (Player.Invulnerable > 0 || GodMode) continue;
+            p.Spent = true;
+            HurtPlayer(p.Attack, dir);
+        }
+        _projectiles.RemoveAll(p => p.Spent);
+    }
+
+    internal void HealPlayer(float fraction) => Player.Heal((int)(Player.MaxHealth * fraction));
 
     internal bool HasAttackSlot()
     {
@@ -137,17 +263,40 @@ public sealed class CombatWorld
 
     internal void ResolvePlayerAttack(AttackDef attack)
     {
+        _struck.Clear();
         foreach (Enemy e in _enemies)
+            if (CanBeHit(e) && !Player.AlreadyHit.Contains(e.Id)
+                && Geometry.ArcHitsCircle(Player.Position, Player.Facing, attack.Range, attack.Arc, e.Position, e.Radius)
+                && (e.Airborne || HasReach(Player.Position, e.Position))) _struck.Add(e);
+        // Os mais próximos primeiro: são eles que levam o dano cheio.
+        _struck.Sort((a, b) => Vector2.DistanceSquared(a.Position, Player.Position).CompareTo(Vector2.DistanceSquared(b.Position, Player.Position)));
+        foreach (Enemy e in _struck)
         {
-            if (!CanBeHit(e) || Player.AlreadyHit.Contains(e.Id)) continue;
-            if (!Geometry.ArcHitsCircle(Player.Position, Player.Facing, attack.Range, attack.Arc, e.Position, e.Radius)) continue;
+            bool full = Player.AlreadyHit.Count < attack.CleaveFull;
             Player.AlreadyHit.Add(e.Id);
             Vector2 away = Geometry.SafeNormalize(e.Position - Player.Position, Player.Facing);
             Vector2 dir = Geometry.SafeNormalize(away + Player.Facing * 0.6f, Player.Facing);
-            DamageEnemy(e, attack.Damage, dir, attack);
             Player.Hitstop = Math.Max(Player.Hitstop, attack.Hitstop);
+            if (Blocks(e, away) && !attack.BreaksGuard)
+            {
+                e.Knock = dir * attack.Knockback * 0.5f;
+                // Bater na guarda chama o contra-ataque.
+                e.Cooldown = 0;
+                Player.Knock = -dir * 70;
+                Emit(new(SimEventKind.Blocked, e.Position, -dir, e.Id));
+                continue;
+            }
+            if (Blocks(e, away)) Emit(new(SimEventKind.GuardBroken, e.Position, dir, e.Id));
+            float scale = Player.ThirstState.Damage * (full ? 1 : attack.CleaveFalloff) * (e.State == ActorState.Staggered ? attack.StaggeredBonus : 1);
+            int damage = Math.Max(1, (int)MathF.Round(attack.Damage * scale));
+            int dealt = Math.Min(damage, e.Health);
+            DamageEnemy(e, damage, dir, attack, interrupts: full || attack.StaggersAll);
+            Player.OnHitLanded(this, attack, dealt, full);
         }
     }
+
+    private static bool Blocks(Enemy e, Vector2 blowDirection) =>
+        e.Guarding && Geometry.AngleBetween(e.Facing, -blowDirection) <= e.Def.GuardArc * MathF.PI / 360f;
 
     internal void ShoveWithDash(Player player, PlayerDef def)
     {
@@ -164,6 +313,7 @@ public sealed class CombatWorld
     {
         if (!Player.Alive || attacker.AlreadyHit.Contains(Player.Id)) return;
         if (!Geometry.ArcHitsCircle(attacker.Position, attacker.Facing, attack.Range, attack.Arc, Player.Position, Player.Radius)) return;
+        if (!HasReach(attacker.Position, Player.Position)) return;
         attacker.AlreadyHit.Add(Player.Id);
         if (Player.Invulnerable > 0 || GodMode)
         {
@@ -171,12 +321,17 @@ public sealed class CombatWorld
             return;
         }
 
-        Vector2 dir = Geometry.SafeNormalize(Player.Position - attacker.Position, attacker.Facing);
+        attacker.Hitstop = attack.Hitstop;
+        HurtPlayer(attack, Geometry.SafeNormalize(Player.Position - attacker.Position, attacker.Facing));
+    }
+
+    private void HurtPlayer(AttackDef attack, Vector2 dir)
+    {
         Player.Health = Math.Max(0, Player.Health - attack.Damage);
+        Player.OnDamaged(attack.Damage);
         DamageTaken += attack.Damage;
         Combo = 0;
         Player.Knock = dir * attack.Knockback;
-        attacker.Hitstop = attack.Hitstop;
         if (Player.Health == 0)
         {
             Player.Enter(ActorState.Dead);
@@ -191,20 +346,21 @@ public sealed class CombatWorld
 
     private static bool CanBeHit(Enemy e) => e.Alive && e.State != ActorState.Spawning;
 
-    private void DamageEnemy(Enemy e, int damage, Vector2 dir, AttackDef? attack, float knockback = 0, int stagger = 0)
+    private void DamageEnemy(Enemy e, int damage, Vector2 dir, AttackDef? attack, float knockback = 0, int stagger = 0, bool interrupts = true)
     {
+        if (e.State == ActorState.Held) return;
         e.Health -= damage;
         Combo++;
         BestCombo = Math.Max(BestCombo, Combo);
         _comboTimer = ComboTimeout;
 
-        e.Knock = dir * (attack?.Knockback ?? knockback) / e.Mass;
-        e.Launched = attack?.Launches ?? false;
+        e.Knock = dir * (attack?.Knockback ?? knockback) / e.Mass * (interrupts ? 1 : 0.35f);
+        e.Launched = interrupts && (attack?.Launches ?? false);
         e.Bowled.Clear();
         e.Hitstop = attack?.Hitstop ?? 0;
         Emit(new(SimEventKind.Hit, e.Position, dir, e.Id, damage, attack));
         if (e.Health <= 0) { Kill(e, dir, attack); return; }
-        if ((attack?.Impact ?? 1) >= e.Poise) e.Stagger(attack?.Stagger ?? stagger);
+        if (interrupts && (attack?.Impact ?? 1) >= e.Poise) e.Stagger(attack?.Stagger ?? stagger);
     }
 
     private void Kill(Enemy e, Vector2 dir, AttackDef? attack)
@@ -224,7 +380,7 @@ public sealed class CombatWorld
         a.Knock = Geometry.MoveToward(a.Knock, Vector2.Zero, KnockFriction * Dt);
 
         Vector2 normal = Vector2.Zero;
-        foreach (ObstacleDef o in Content.Encounter.Obstacles)
+        foreach (ObstacleDef o in a is Enemy { Airborne: true } ? [] : Content.Encounter.Obstacles)
         {
             Vector2 n = Geometry.ResolveCircleBox(ref a.Position, a.Radius, o.Box);
             if (n != Vector2.Zero) normal = n;
@@ -273,9 +429,9 @@ public sealed class CombatWorld
         for (int i = 0; i < _enemies.Count; i++)
         {
             Enemy a = _enemies[i];
-            if (!a.Alive) continue;
+            if (!a.Alive || a.State == ActorState.Held) continue;
             for (int j = i + 1; j < _enemies.Count; j++)
-                if (_enemies[j].Alive) Push(a, _enemies[j], 0.5f, 0.35f);
+                if (_enemies[j].Alive) Push(a, _enemies[j], 0.5f, 0.5f);
             if (Player.Alive && Player.State is not (ActorState.Dodging or ActorState.Dashing))
                 Push(a, Player, 0.85f, 0.7f);
         }
@@ -296,7 +452,8 @@ public sealed class CombatWorld
 
     private void ConfineToArena(Actor a)
     {
-        foreach (ObstacleDef o in Content.Encounter.Obstacles) Geometry.ResolveCircleBox(ref a.Position, a.Radius, o.Box);
+        if (a is not Enemy { Airborne: true })
+            foreach (ObstacleDef o in Content.Encounter.Obstacles) Geometry.ResolveCircleBox(ref a.Position, a.Radius, o.Box);
         Geometry.ClampInside(ref a.Position, a.Radius, Arena);
     }
 

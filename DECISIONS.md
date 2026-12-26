@@ -9,10 +9,33 @@
 | 5 | Hitstop por ator, não global | Experimental | Congelar tudo com 20 inimigos travaria o ritmo |
 | 6 | Esquiva protege, investida não | Experimental | Dar função distinta a cada botão |
 | 7 | Arremesso derruba outros e machuca em paredes | Experimental | Transforma a horda em ferramenta |
-| 8 | Cura de 30% entre ondas | Experimental | Substituto temporário de "devorar" |
-| 9 | Agarrão e devorar ficam para a M2 | Proposta | Dependem da sede; a M1 do briefing não os lista |
+| 8 | Cura entre ondas reduzida de 30% para 10% | Experimental | Devorar e sangue reclamável assumem a cura |
+| 9 | Devorar implementado; agarrão adiado | Experimental | Uma mecânica de risco por vez |
 | 10 | PixelLab só pela API/MCP oficial | Proposta | Cláusula 2.2 dos termos |
 | 11 | Validar Android em aparelho antes da M4 | Proposta | C# no Android ainda é experimental |
 | 12 | Capítulos, chefes intermediários e finais | Em aberto | Briefing |
+| 13 | Fôlego nunca impede a esquiva, só a enfraquece | Experimental | Sem fôlego o jogador ainda reage |
+| 14 | Giro varre, pesado quebra guarda e bruto | Experimental | Com tudo num golpe só, o giro vencia todos os encontros |
+| 15 | Personagens de 64 px, contra 48 e 96 | Proposta | 48 perde a roupa; 96 ocupa demais a tela de 360 e encolhe a horda. Ver `docs/arte/comparacao_escalas.png` |
+| 16 | Encourado: propostas 1, 2 ou 3 | **Em aberto** | Só os criadores aprovam |
+| 17 | Congelar mecânicas novas de combate até o próximo playtest | Proposta | Quatro sistemas entraram juntos |
+| 18 | Inimigos vêm da fauna e flora da caatinga | Aprovada pelos criadores | Retorno da versão 2 |
+| 19 | Elenco: caititu, carcará, xique-xique, tatu-peba, Boi da Seca | Proposta | Falta aprovação |
 
-As perspectivas críticas do briefing (arquitetura, balanceamento, QA, escopo) foram aplicadas por um único agente nesta etapa; nenhum agente independente foi executado.
+## Conselho crítico da revisão (2026-12-26)
+
+Dois agentes independentes, somente leitura, revisaram a mudança: um de game feel e balanceamento, outro de QA, arquitetura e escopo. Arte, narrativa e pesquisa cultural **não** tiveram revisor independente.
+
+| Achado | Resposta |
+|---|---|
+| Leve-leve-giro sem esquiva era quase imortal | Reproduzido e corrigido; virou teste |
+| Devorar atrapalhava mais do que ajudava | 40 para 30 ticks; virou teste |
+| Sangue reclamável barateava o erro | 70% para 55% |
+| Frenesi só premiava | Bônus de recuperação removido |
+| Inimigos travavam em quinas | Contorno com lado fixo; teste com todas as pedras |
+| Golpes e devorar atravessavam muros | Corrigido; virou teste |
+| Sangue reclamável passava da vida que falta | Corrigido; virou teste |
+| F8 não movia pedras; F9 durante devorar matava duas vezes | Corrigidos |
+| Botão some sem fôlego | O pedido espera na janela do buffer |
+| Cuspidor atirava de fora da tela | Alcance 260 para 175 |
+| `Sandbox` concentra demais; falta percepção | Aceito, entra nas M5 e M4 |

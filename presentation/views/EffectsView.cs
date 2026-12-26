@@ -19,6 +19,7 @@ public sealed partial class EffectsView : Node2D
     private int _slashSide = 1;
 
     public required GameSettings Settings { get; init; }
+    public CombatWorld World = null!;
     public required GroundView Ground { get; init; }
 
     public override void _Ready() => ZIndex = 10;
@@ -26,19 +27,26 @@ public sealed partial class EffectsView : Node2D
     public void AddSlash(Vector2 at, Vector2 facing, AttackDef attack, bool player)
     {
         _slashSide = -_slashSide;
+        float heavy = attack.Commit ? 1 : 0;
         _slashes.Add(new Slash
         {
             At = at + new Vector2(0, -8), Angle = facing.Angle(), Arc = Mathf.DegToRad(attack.Arc), Range = attack.Range + 4,
-            Duration = 0.13f + attack.Active * 0.012f, Side = _slashSide,
-            Color = player ? new Color(1, 0.97f, 0.88f) : new Color(0.95f, 0.35f, 0.2f),
+            Duration = 0.13f + heavy * 0.06f + attack.Active * 0.012f, Side = _slashSide,
+            Color = player ? attack.Commit ? new Color(1, 0.55f, 0.38f) : new Color(1, 0.97f, 0.88f) : new Color(0.95f, 0.35f, 0.2f),
         });
     }
 
-    public void AddBlood(Vector2 at, Vector2 dir, int amount, float power)
+    public void AddBlood(Vector2 at, Vector2 dir, int amount, float power, bool sap = false)
     {
         if (Settings.Blood <= 0) return;
-        Emit(at, dir, (int)(amount * Settings.Blood), power, 0.75f, new Color(0.62f, 0.07f, 0.12f), true);
+        Emit(at, dir, (int)(amount * Settings.Blood), power, 0.75f, sap ? new Color(0.42f, 0.56f, 0.26f) : new Color(0.62f, 0.07f, 0.12f), true);
     }
+
+    /// <summary>Sangue que volta para o Encourado: o oposto visual de se ferir.</summary>
+    public void AddReclaim(Vector2 at, int amount) =>
+        _numbers.Add(new Number { At = at + new Vector2(0, -44), Text = "+" + amount, Size = 11, Color = new Color(1, 0.55f, 0.5f) });
+
+    public void AddSpark(Vector2 at, Vector2 dir) => Emit(at, dir, 8, 150, 0.9f, new Color(1, 0.88f, 0.55f), false);
 
     public void AddDust(Vector2 at, Vector2 dir, int amount) => Emit(at, dir, amount, 60, 1.1f, new Color(0.78f, 0.62f, 0.44f, 0.8f), false);
 
@@ -103,6 +111,22 @@ public sealed partial class EffectsView : Node2D
 
     public override void _Draw()
     {
+        foreach (Projectile p in World.Projectiles)
+        {
+            float a = (float)Engine.GetPhysicsInterpolationFraction(), size = p.Attack.ProjectileRadius;
+            Vector2 at = p.PreviousPosition.ToGodot().Lerp(p.Position.ToGodot(), a);
+            DrawCircle(at + new Vector2(0, 2), size * 0.8f, new Color(0.08f, 0.03f, 0.05f, 0.4f));
+            at += new Vector2(0, -9);
+            // Feixe de espinhos: o halo quente mantém o perigo legível sobre a terra clara.
+            Vector2 way = p.Velocity.ToGodot().Normalized(), side = way.Orthogonal();
+            DrawCircle(at, size + 3, new Color(1, 0.45f, 0.15f, 0.35f));
+            foreach (float o in new[] { -3f, 3f, 0f })
+            {
+                Vector2 tip = at + way * (o == 0 ? 11 : 6) + side * o, tail = at - way * 9 + side * o * 0.6f;
+                DrawLine(tail, tip, new Color(0.13f, 0.05f, 0.05f), 4);
+                DrawLine(tail, tip - way, new Color(0.98f, 0.93f, 0.74f), 2);
+            }
+        }
         foreach (Particle p in _particles)
             DrawRect(new Rect2((p.At - new Vector2(0, p.Height)).Round(), Vector2.One * p.Size), p.Color);
         foreach (Ring r in _rings)

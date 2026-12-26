@@ -1,26 +1,23 @@
 # Roadmap
 
-Uma milestone só fecha com evidência: teste, build ou playtest registrado.
+Uma milestone só fecha com evidência: teste, build ou playtest registrado. Reorganizado após o primeiro playtest (brief "Post-playtest revamp").
 
 | # | Milestone | Estado | Falta para concluir |
 |---|---|---|---|
-| 0 | Fundação | Quase concluída | Exportação Android (sem Android SDK nesta máquina); rodar o build Windows em Windows |
-| 1 | Combat Sandbox | Implementada, aguardando playtest | Pessoas confirmarem que os controles são responsivos e a horda é divertida |
-| 2 | Identidade vampírica | Próxima | Sede, devorar, agarrão, presença, percepção, reação de animais, intimidação |
-| 3 | Hordas e variedade | Adiantada em parte | Já há ondas em JSON e limite de atacantes. Faltam inimigos rápidos e à distância, teste de desempenho em mobile |
-| 4 | Progressão e habilidades | Não iniciada | 2 habilidades com sinergia; afinidades em dados; save versionado |
-| 5 | Stealth e tática | Não iniciada | Depende da percepção (M2) |
-| 6 | Pipeline de arte | Iniciada | Conjunto de referência v1 gerado; falta integrá-lo ao jogo e aprová-lo (ver ART_BIBLE) |
-| 7 | Hub e capítulos | Não iniciada | 2 capítulos de demonstração |
-| 8 | Vertical slice (15 a 25 min) | Não iniciada | |
-| 9 | Playtest e revisão | Não iniciada | |
-| 10 | Produção da campanha | Bloqueada pela aprovação da slice | |
-| 11 | Alpha, beta, lançamento | Não iniciada | |
+| 0 | Fundação | Quase concluída | Android (sem SDK nesta máquina); abrir o build Windows em Windows |
+| 1 | Auditoria pós-playtest | Concluída | |
+| 2 | Revisão do combate | Implementada, aguardando playtest | Pessoas confirmarem ritmo, pesado e devorar |
+| 3 | Protótipo de arte | Implementada, aguardando **aprovação** | Criadores escolherem a proposta do Encourado (F10) e a escala |
+| 4 | Combate tático | Parcial | Há inimigo à distância, projéteis e cobertura. Faltam percepção, furtividade e animais |
+| 5 | Menu, configurações, controle, saves | Parcial | Há tela inicial, pausa, opções e controle. Faltam remapeamento e saves |
+| 6 | Sandbox narrativo | Não iniciada | NPCs, diálogos, convites, uma missão secundária |
+| 7 | Três protótipos de hub | Não iniciada | |
+| 8 | Vertical slice (20 a 30 min) | Não iniciada | |
+| 9 | Segundo playtest amplo | Não iniciada | |
 
 ## Próxima etapa, em ordem
 
-1. Playtest da M1 com Lorenzo e Luiz (roteiro em PLAYTEST.md) e ajuste dos números.
-2. Protótipo de **sede**: três estados (saciado, sedento, desesperado) que mudam o jeito de lutar, não só uma barra.
-3. **Agarrar e devorar** inimigos atordoados, como fonte de cura, substituindo a cura automática entre ondas.
-4. Eventos de percepção genéricos (visão, ruído, presença) e o primeiro animal: o cachorro.
-5. Em paralelo: ligar o conjunto de referência do PixelLab ao jogo (células de 80 px, 8 direções) e avaliá-lo em horda antes de gerar mais.
+1. Playtest curto desta versão (PLAYTEST.md) e escolha do Encourado. Fôlego, sangue, sede e devorar entraram juntos: medir antes de empilhar mais.
+2. M5: separar `Sandbox` em sessão de jogo e cena, depois remapeamento e save versionado. É a base de NPCs e hub.
+3. M4: percepção (visão, ruído, presença) como módulo do core; depois o cachorro.
+4. M6 em diante.

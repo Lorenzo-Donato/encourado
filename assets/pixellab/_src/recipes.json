@@ -1,0 +1,215 @@
+{
+ "encourado_p2": {
+  "zip": "P2",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     2,
+     2,
+     1,
+     3,
+     2,
+     2,
+     4,
+     2
+    ]
+   },
+   "heavy": {
+    "dir": "heavy",
+    "peak": [
+     3,
+     2,
+     4,
+     4,
+     2,
+     4,
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "encourado_p1": {
+  "zip": "P1c/P1c",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     1,
+     1,
+     3,
+     2,
+     1,
+     2,
+     2,
+     1
+    ]
+   },
+   "heavy": {
+    "dir": "heavy",
+    "peak": [
+     2,
+     3,
+     3,
+     4,
+     2,
+     4,
+     4,
+     3
+    ]
+   }
+  }
+ },
+ "encourado_p3": {
+  "zip": "P3c/P3c",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "heavy": {
+    "dir": "heavy",
+    "peak": [
+     5,
+     2,
+     2,
+     4,
+     3,
+     5,
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "caititu": {
+  "zip": "caititu",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     3,
+     4,
+     4,
+     4,
+     4,
+     3,
+     5,
+     5
+    ],
+    "swap": {
+     "north": "walk"
+    }
+   }
+  }
+ },
+ "peba": {
+  "zip": "peba",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     3,
+     2,
+     3,
+     4,
+     5,
+     5,
+     4,
+     1
+    ]
+   }
+  }
+ },
+ "carcara": {
+  "zip": "carcara",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     2,
+     3,
+     3,
+     4,
+     3,
+     4,
+     3,
+     3
+    ]
+   }
+  }
+ },
+ "xiquexique": {
+  "zip": "xique",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     4,
+     3,
+     4,
+     3,
+     3,
+     4,
+     4,
+     3
+    ]
+   }
+  }
+ },
+ "boi": {
+  "zip": "boi",
+  "anims": {
+   "walk": {
+    "dir": "walk"
+   },
+   "light": {
+    "dir": "light",
+    "peak": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     4,
+     4
+    ],
+    "swap": {
+     "north": "walk"
+    }
+   }
+  }
+ }
+}

@@ -9,11 +9,22 @@ public sealed class DesktopInput : IPlayerInput
 {
     private static readonly (string Action, ActionKind Kind)[] Buttons =
     [
-        ("dodge", ActionKind.Dodge), ("dash", ActionKind.Dash), ("heavy", ActionKind.Heavy), ("light", ActionKind.Light),
+        ("dodge", ActionKind.Dodge), ("dash", ActionKind.Dash), ("devour", ActionKind.Devour), ("heavy", ActionKind.Heavy), ("light", ActionKind.Light),
     ];
+
+    /// <summary>O Godot não liga A e B do controle a confirmar e voltar por padrão.</summary>
+    public static void BindMenus()
+    {
+        foreach ((string action, JoyButton b) in new[] { ("ui_accept", JoyButton.A), ("ui_cancel", JoyButton.B) })
+        {
+            var e = new InputEventJoypadButton { ButtonIndex = b, Device = -1 };
+            if (!InputMap.ActionHasEvent(action, e)) InputMap.ActionAddEvent(action, e);
+        }
+    }
 
     public DesktopInput()
     {
+        BindMenus();
         Bind("move_left", [Key.A, Key.Left], [JoyButton.DpadLeft], (JoyAxis.LeftX, -1));
         Bind("move_right", [Key.D, Key.Right], [JoyButton.DpadRight], (JoyAxis.LeftX, 1));
         Bind("move_up", [Key.W, Key.Up], [JoyButton.DpadUp], (JoyAxis.LeftY, -1));
@@ -26,6 +37,7 @@ public sealed class DesktopInput : IPlayerInput
         Bind("heavy", [Key.K], [JoyButton.Y], null, MouseButton.Right);
         Bind("dodge", [Key.Space], [JoyButton.A], null);
         Bind("dash", [Key.Shift], [JoyButton.B, JoyButton.RightShoulder], null);
+        Bind("devour", [Key.E], [JoyButton.LeftShoulder], null);
         Bind("restart", [Key.R], [], null);
         Bind("pause", [Key.Escape], [JoyButton.Start], null);
     }

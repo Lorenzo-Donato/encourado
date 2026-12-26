@@ -17,6 +17,7 @@ public sealed partial class TelegraphView : Node2D
             if (e.Phase != AttackPhase.Startup) continue;
             AttackDef a = e.Attack!;
             float t = e.StateFrame / (float)a.Startup;
+            if (a.ProjectileSpeed > 0) { AimLine(e, a, t); continue; }
             // O avanço do golpe faz parte da área perigosa.
             float reach = a.Range + a.Lunge * a.Active * CombatWorld.Dt;
             Vector2 at = e.Position.ToGodot();
@@ -25,6 +26,20 @@ public sealed partial class TelegraphView : Node2D
             Sector(at, angle, a.Arc, reach, new Color(0.75f, 0.1f, 0.1f, 0.2f));
             Sector(at, angle, a.Arc, reach * t, imminent ? new Color(1, 0.85f, 0.6f, 0.6f) : new Color(0.9f, 0.2f, 0.12f, 0.4f));
         }
+    }
+
+    /// <summary>Linha de tiro: para na pedra, mostrando que ali é cobertura.</summary>
+    private void AimLine(Enemy e, AttackDef a, float t)
+    {
+        System.Numerics.Vector2 end = e.Position;
+        for (float d = 0; d < a.Range; d += 8)
+        {
+            System.Numerics.Vector2 next = e.Position + e.Facing * d;
+            if (World.Content.Encounter.Obstacles.Any(o => o.BlocksShots && Geometry.SegmentHitsBox(end, next, o.Box))) break;
+            end = next;
+        }
+        bool imminent = a.Startup - e.StateFrame <= 8;
+        DrawDashedLine(e.Position.ToGodot(), end.ToGodot(), imminent ? new Color(1, 0.85f, 0.5f, 0.9f) : new Color(0.9f, 0.2f, 0.12f, 0.2f + 0.45f * t), imminent ? 3 : 2, 7);
     }
 
     private void Sector(Vector2 at, float angle, float arcDegrees, float radius, Color color)

@@ -16,4 +16,22 @@ SET_BLOOD,Sangue,Blood
 SET_SFX,Efeitos sonoros,Sound effects
 SET_MUSIC,Música,Music
 SET_LANGUAGE,Idioma: Português,Language: English
-HELP,"WASD mover   Mouse mirar\nBotão esq. ou J: leve   Botão dir. ou K: pesado\nEspaço: esquiva   Shift: investida","WASD move   Mouse aim\nLeft button or J: light   Right button or K: heavy\nSpace: dodge   Shift: dash"
+HELP,"WASD mover   Mouse mirar\nBotão esq. ou J: leve   Botão dir. ou K: pesado\nEspaço: esquiva   Shift: investida   E: devorar inimigo com gota","WASD move   Mouse aim\nLeft button or J: light   Right button or K: heavy\nSpace: dodge   Shift: dash   E: devour enemy marked with a drop"
+THIRST_SACIADO,Saciado,Sated
+THIRST_SEDENTO,Sedento,Thirsty
+THIRST_FRENESI,Frenesi,Frenzy
+SKIN_1,Proposta 1: Vaqueiro Seco,Proposal 1: Dry Herdsman
+SKIN_2,Proposta 2: Couro Vivo,Proposal 2: Living Hide
+SKIN_3,Proposta 3: Defunto Costurado,Proposal 3: Stitched Corpse
+PLAY,Jogar,Play
+HOW_TO,Como jogar,How to play
+OPTIONS,Opções,Options
+BACK,Voltar,Back
+TO_TITLE,Tela inicial,Title screen
+SET_FULLSCREEN,Tela cheia: ligar ou desligar,Toggle fullscreen
+HELP_TIPS,"Leve, leve, pesado: giro que abre espaço\nO pesado quebra a guarda do tatu e derruba o boi\nRevide logo para recuperar o sangue listrado\nMuros, pedras e árvores param espinhos","Light, light, heavy: a spin that clears space\nHeavy breaks the armadillo's guard and topples the ox\nStrike back quickly to reclaim striped blood\nWalls, rocks and trees stop thorns"
+ENEMY_CAITITU,"Caititu: anda em bando e investe com as presas","Collared peccary: runs in packs and charges with its tusks"
+ENEMY_CARCARA,"Carcará: voa sobre tudo e mergulha de longe","Caracara: flies over everything and dives from afar"
+ENEMY_XIQUEXIQUE,"Xique-xique: atira espinhos. Use cobertura","Xique-xique cactus: shoots thorns. Use cover"
+ENEMY_PEBA,"Tatu-peba: o casco para golpes de frente. Pesado ou pelas costas","Armadillo: its shell stops frontal blows. Use heavy or flank it"
+ENEMY_BOI,"Boi da Seca: não se abala com golpe leve. Saia da frente","Drought Ox: shrugs off light blows. Get out of its way"

@@ -1,6 +1,28 @@
 # Playtest
 
-**Nenhum playtest humano foi feito ainda.** Bots verificam regras e curva de dificuldade, não diversão.
+Bots verificam regras e curva de dificuldade, não diversão.
+
+## Playtest 1: criadores, presencial, primeira versão
+
+Relatado no brief de revisão; sem métricas registradas.
+
+- Funcionou: hordas divertidas; mandacaru aprovado (preservar).
+- Combate: pesado dominante, leve sem função, juntar a horda e bater uma vez resolvia; sem gestão de recurso; sem ameaça à distância; pouca cobertura.
+- Arte: sprites simples, roupa do Encourado ilegível, monstros simplórios, chão básico, pedras insatisfatórias.
+- Falta: propósito depois das hordas, menu, configurações, controle, hub, NPCs.
+
+## Retorno da versão 2 (um dos criadores)
+
+Encourado, mapa e assets aprovados em geral. Inimigos não representavam o Nordeste (tartaruga, minotauro): trocados por fauna e flora da caatinga. Pedida uma tela inicial.
+
+## Perguntas da versão 2 (além do roteiro abaixo)
+
+- Quando você usou o leve por escolha? E o giro?
+- O fôlego acabou em algum momento? Você percebeu por quê?
+- Entendeu a faixa listrada da vida sem explicação?
+- Devorou alguém? Valeu o risco?
+- Os espinhos do xique-xique pareceram justos? Usou alguma pedra para se proteger?
+- F10: qual dos três Encourados? Dá para ler a roupa dele em movimento?
 
 ## Roteiro da M1 (10 minutos)
 

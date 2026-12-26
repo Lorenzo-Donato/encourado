@@ -6,6 +6,7 @@ public enum SimEventKind
 {
     Swing, Hit, Kill, PlayerHurt, PlayerDied, Evaded, Dodge, Dash,
     WallSlam, Bowl, Telegraph, Spawn, WaveStarted, WaveCleared,
+    Denied, Blocked, GuardBroken, Reclaimed, DevourStarted, Devoured, ShotFired, ShotBroken,
 }
 
 /// <summary>Fato ocorrido no tick. A apresentação reage a isto e nunca altera a simulação.</summary>
