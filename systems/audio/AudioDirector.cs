@@ -7,6 +7,7 @@ namespace Encourado.Game;
 public sealed partial class AudioDirector : Node
 {
     private const int Voices = 14;
+    private const int ReleaseMixes = 3, MaxReleaseMs = 1000;
     private readonly Dictionary<string, AudioStream> _streams = [];
     private readonly Dictionary<string, ulong> _lastPlayed = [];
     private readonly AudioStreamPlayer[] _voices = new AudioStreamPlayer[Voices];
@@ -27,6 +28,26 @@ public sealed partial class AudioDirector : Node
         _music.VolumeDb = -60;
         AddChild(_music);
         _music.Play();
+    }
+
+    /// <summary>
+    /// Parar um som só o marca: quem o solta é a próxima mixagem, em outra thread.
+    /// Fechar o jogo antes disso vaza os sons, então espera algumas mixagens, com teto caso o áudio esteja travado.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        _music.Stop();
+        foreach (AudioStreamPlayer voice in _voices) voice.Stop();
+        ulong deadline = Time.GetTicksMsec() + MaxReleaseMs;
+        double last = AudioServer.GetTimeSinceLastMix();
+        for (int mixes = 0; mixes < ReleaseMixes && Time.GetTicksMsec() < deadline;)
+        {
+            OS.DelayMsec(1);
+            double since = AudioServer.GetTimeSinceLastMix();
+            // O relógio volta para trás quando uma mixagem termina.
+            if (since < last) mixes++;
+            last = since;
+        }
     }
 
     public void UpdateMusic(bool fighting, float delta)

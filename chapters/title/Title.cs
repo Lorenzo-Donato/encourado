@@ -14,8 +14,9 @@ public sealed partial class Title : Node2D
 
     private readonly GameSettings _settings = GameSettings.Load();
     private readonly List<VBoxContainer> _pages = [];
-    private readonly Sprite2D _hero = new(), _bird = new();
-    private readonly ColorRect _fade = new() { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
+    // Criados só ao montar a tela: quando a automação pula para a arena, nós fora da árvore vazariam.
+    private Sprite2D _hero = null!, _bird = null!;
+    private ColorRect _fade = null!;
     private SpriteSheet _birdSheet = null!;
     private AudioDirector _audio = null!;
     private Sprite2D _logo = null!;
@@ -50,6 +51,7 @@ public sealed partial class Title : Node2D
 
         // Um carcará cruza o sol de tempos em tempos.
         _birdSheet = SpriteSheet.Get("carcara");
+        _bird = new Sprite2D();
         (_bird.Texture, _bird.Hframes, _bird.Vframes) = (_birdSheet.Texture, _birdSheet.Columns, SpriteSheet.Directions);
         _bird.Modulate = new Color(0.13f, 0.04f, 0.07f);
         _bird.Scale = Vector2.One * 0.6f;
@@ -57,6 +59,7 @@ public sealed partial class Title : Node2D
 
         SpriteSheet hero = SpriteSheet.Get("encourado_p1");
         AddChild(new Shadow { Position = new Vector2(398, 325) });
+        _hero = new Sprite2D();
         (_hero.Texture, _hero.Hframes, _hero.Vframes) = (hero.Texture, hero.Columns, SpriteSheet.Directions);
         _hero.Offset = new Vector2(0, hero.Data.Cell / 2f - hero.Data.Feet);
         _hero.Position = new Vector2(398, 325);
@@ -100,8 +103,7 @@ public sealed partial class Title : Node2D
         credit.AddThemeFontSizeOverride("font_size", 9);
         credit.AddThemeColorOverride("font_color", new Color(MenuKit.Bone, 0.7f));
         layer.AddChild(credit);
-        _fade.Size = new Vector2(640, 360);
-        layer.AddChild(_fade);
+        layer.AddChild(_fade = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2(640, 360) });
         Open(0, _firstPlay);
     }
 

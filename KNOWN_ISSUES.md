@@ -9,5 +9,4 @@
 - **Android não exporta:** faltam Android SDK, caminho do Java e keystore.
 - **Windows exporta, mas nunca foi executado.**
 - Toque não existe. Os controles não podem ser remapeados no jogo. Controle físico não foi testado, só eventos simulados.
-- Ao fechar, o Godot avisa sobre 4 objetos não liberados. Sem efeito observado.
 - `--import` imprime um erro sobre `shutdown_adb_on_exit`. Inofensivo.
