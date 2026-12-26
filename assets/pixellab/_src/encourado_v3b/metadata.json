@@ -1,0 +1,205 @@
+{
+  "group_id": "019de01b-ce14-43d6-b5e1-99264b199ce0",
+  "states": [
+    {
+      "character": {
+        "id": "737b4c9b-b23e-487b-8397-18ec1ec93d5e",
+        "name": "Idle",
+        "prompt": "Thin sinister demon with charcoal black skin and glowing red eyes, dressed head to toe in worn dark russet leather. Small round dome leather helmet-hat with a very narrow brim, like a leather pith cap, chin strap. Snug hip-length leather tunic with long sleeves and a stiff leather bib breastplate held by crossed straps, cream stitched spiral patterns. Tight leather leg guards covering the whole leg down to leather sandals. Black clawed hands hanging open. Slightly hunched predator stance.",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T02:20:14.251303+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "claw_light_back": {
+            "north": [
+              "Idle/animations/claw_light_back/north/frame_000.png",
+              "Idle/animations/claw_light_back/north/frame_001.png",
+              "Idle/animations/claw_light_back/north/frame_002.png",
+              "Idle/animations/claw_light_back/north/frame_003.png",
+              "Idle/animations/claw_light_back/north/frame_004.png",
+              "Idle/animations/claw_light_back/north/frame_005.png"
+            ],
+            "north-east": [
+              "Idle/animations/claw_light_back/north-east/frame_000.png",
+              "Idle/animations/claw_light_back/north-east/frame_001.png",
+              "Idle/animations/claw_light_back/north-east/frame_002.png",
+              "Idle/animations/claw_light_back/north-east/frame_003.png",
+              "Idle/animations/claw_light_back/north-east/frame_004.png",
+              "Idle/animations/claw_light_back/north-east/frame_005.png"
+            ]
+          },
+          "walk": {
+            "east": [
+              "Idle/animations/walk/east/frame_000.png",
+              "Idle/animations/walk/east/frame_001.png",
+              "Idle/animations/walk/east/frame_002.png",
+              "Idle/animations/walk/east/frame_003.png",
+              "Idle/animations/walk/east/frame_004.png",
+              "Idle/animations/walk/east/frame_005.png"
+            ],
+            "south-west": [
+              "Idle/animations/walk/south-west/frame_000.png",
+              "Idle/animations/walk/south-west/frame_001.png",
+              "Idle/animations/walk/south-west/frame_002.png",
+              "Idle/animations/walk/south-west/frame_003.png",
+              "Idle/animations/walk/south-west/frame_004.png",
+              "Idle/animations/walk/south-west/frame_005.png"
+            ],
+            "north-east": [
+              "Idle/animations/walk/north-east/frame_000.png",
+              "Idle/animations/walk/north-east/frame_001.png",
+              "Idle/animations/walk/north-east/frame_002.png",
+              "Idle/animations/walk/north-east/frame_003.png",
+              "Idle/animations/walk/north-east/frame_004.png",
+              "Idle/animations/walk/north-east/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/walk/west/frame_000.png",
+              "Idle/animations/walk/west/frame_001.png",
+              "Idle/animations/walk/west/frame_002.png",
+              "Idle/animations/walk/west/frame_003.png",
+              "Idle/animations/walk/west/frame_004.png",
+              "Idle/animations/walk/west/frame_005.png"
+            ],
+            "south-east": [
+              "Idle/animations/walk/south-east/frame_000.png",
+              "Idle/animations/walk/south-east/frame_001.png",
+              "Idle/animations/walk/south-east/frame_002.png",
+              "Idle/animations/walk/south-east/frame_003.png",
+              "Idle/animations/walk/south-east/frame_004.png",
+              "Idle/animations/walk/south-east/frame_005.png"
+            ],
+            "north-west": [
+              "Idle/animations/walk/north-west/frame_000.png",
+              "Idle/animations/walk/north-west/frame_001.png",
+              "Idle/animations/walk/north-west/frame_002.png",
+              "Idle/animations/walk/north-west/frame_003.png",
+              "Idle/animations/walk/north-west/frame_004.png",
+              "Idle/animations/walk/north-west/frame_005.png"
+            ],
+            "north": [
+              "Idle/animations/walk/north/frame_000.png",
+              "Idle/animations/walk/north/frame_001.png",
+              "Idle/animations/walk/north/frame_002.png",
+              "Idle/animations/walk/north/frame_003.png",
+              "Idle/animations/walk/north/frame_004.png",
+              "Idle/animations/walk/north/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/walk/south/frame_000.png",
+              "Idle/animations/walk/south/frame_001.png",
+              "Idle/animations/walk/south/frame_002.png",
+              "Idle/animations/walk/south/frame_003.png",
+              "Idle/animations/walk/south/frame_004.png",
+              "Idle/animations/walk/south/frame_005.png"
+            ]
+          },
+          "claw_light_clean": {
+            "south-west": [
+              "Idle/animations/claw_light_clean/south-west/frame_000.png",
+              "Idle/animations/claw_light_clean/south-west/frame_001.png",
+              "Idle/animations/claw_light_clean/south-west/frame_002.png",
+              "Idle/animations/claw_light_clean/south-west/frame_003.png",
+              "Idle/animations/claw_light_clean/south-west/frame_004.png",
+              "Idle/animations/claw_light_clean/south-west/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/claw_light_clean/west/frame_000.png",
+              "Idle/animations/claw_light_clean/west/frame_001.png",
+              "Idle/animations/claw_light_clean/west/frame_002.png",
+              "Idle/animations/claw_light_clean/west/frame_003.png",
+              "Idle/animations/claw_light_clean/west/frame_004.png",
+              "Idle/animations/claw_light_clean/west/frame_005.png"
+            ],
+            "south-east": [
+              "Idle/animations/claw_light_clean/south-east/frame_000.png",
+              "Idle/animations/claw_light_clean/south-east/frame_001.png",
+              "Idle/animations/claw_light_clean/south-east/frame_002.png",
+              "Idle/animations/claw_light_clean/south-east/frame_003.png",
+              "Idle/animations/claw_light_clean/south-east/frame_004.png",
+              "Idle/animations/claw_light_clean/south-east/frame_005.png"
+            ],
+            "north-west": [
+              "Idle/animations/claw_light_clean/north-west/frame_000.png",
+              "Idle/animations/claw_light_clean/north-west/frame_001.png",
+              "Idle/animations/claw_light_clean/north-west/frame_002.png",
+              "Idle/animations/claw_light_clean/north-west/frame_003.png",
+              "Idle/animations/claw_light_clean/north-west/frame_004.png",
+              "Idle/animations/claw_light_clean/north-west/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/claw_light_clean/south/frame_000.png",
+              "Idle/animations/claw_light_clean/south/frame_001.png",
+              "Idle/animations/claw_light_clean/south/frame_002.png",
+              "Idle/animations/claw_light_clean/south/frame_003.png",
+              "Idle/animations/claw_light_clean/south/frame_004.png",
+              "Idle/animations/claw_light_clean/south/frame_005.png"
+            ],
+            "east": [
+              "Idle/animations/claw_light_clean/east/frame_000.png",
+              "Idle/animations/claw_light_clean/east/frame_001.png",
+              "Idle/animations/claw_light_clean/east/frame_002.png",
+              "Idle/animations/claw_light_clean/east/frame_003.png",
+              "Idle/animations/claw_light_clean/east/frame_004.png",
+              "Idle/animations/claw_light_clean/east/frame_005.png"
+            ],
+            "north": [
+              "Idle/animations/claw_light_clean/north/frame_000.png",
+              "Idle/animations/claw_light_clean/north/frame_001.png",
+              "Idle/animations/claw_light_clean/north/frame_002.png",
+              "Idle/animations/claw_light_clean/north/frame_003.png",
+              "Idle/animations/claw_light_clean/north/frame_004.png",
+              "Idle/animations/claw_light_clean/north/frame_005.png"
+            ],
+            "north-east": [
+              "Idle/animations/claw_light_clean/north-east/frame_000.png",
+              "Idle/animations/claw_light_clean/north-east/frame_001.png",
+              "Idle/animations/claw_light_clean/north-east/frame_002.png",
+              "Idle/animations/claw_light_clean/north-east/frame_003.png",
+              "Idle/animations/claw_light_clean/north-east/frame_004.png",
+              "Idle/animations/claw_light_clean/north-east/frame_005.png"
+            ]
+          },
+          "claw_light": {
+            "east": [
+              "Idle/animations/claw_light/east/frame_000.png",
+              "Idle/animations/claw_light/east/frame_001.png",
+              "Idle/animations/claw_light/east/frame_002.png",
+              "Idle/animations/claw_light/east/frame_003.png",
+              "Idle/animations/claw_light/east/frame_004.png",
+              "Idle/animations/claw_light/east/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/claw_light/south/frame_000.png",
+              "Idle/animations/claw_light/south/frame_001.png",
+              "Idle/animations/claw_light/south/frame_002.png",
+              "Idle/animations/claw_light/south/frame_003.png",
+              "Idle/animations/claw_light/south/frame_004.png",
+              "Idle/animations/claw_light/south/frame_005.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T02:22:55.337964"
+}

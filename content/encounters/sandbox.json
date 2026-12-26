@@ -1,0 +1,18 @@
+{
+  "id": "sandbox", "width": 960, "height": 640,
+  "intermission": 100, "intermissionHeal": 0.3, "endlessGrowth": 0.2,
+  "obstacles": [
+    { "kind": "rock", "x": 224, "y": 160, "w": 64, "h": 32 },
+    { "kind": "rock", "x": 672, "y": 448, "w": 64, "h": 32 },
+    { "kind": "cactus", "x": 696, "y": 168, "w": 20, "h": 16 },
+    { "kind": "cactus", "x": 246, "y": 456, "w": 20, "h": 16 },
+    { "kind": "cactus", "x": 470, "y": 96, "w": 20, "h": 16 }
+  ],
+  "waves": [
+    { "groups": [{ "enemy": "esfomeado", "count": 6 }], "maxAlive": 6, "spawnInterval": 16, "maxAttackers": 1 },
+    { "groups": [{ "enemy": "esfomeado", "count": 14 }], "maxAlive": 11, "spawnInterval": 12, "maxAttackers": 2 },
+    { "groups": [{ "enemy": "esfomeado", "count": 12 }, { "enemy": "ossada", "count": 1 }], "maxAlive": 13, "spawnInterval": 12, "maxAttackers": 2 },
+    { "groups": [{ "enemy": "esfomeado", "count": 26 }], "maxAlive": 20, "spawnInterval": 8, "maxAttackers": 3 },
+    { "groups": [{ "enemy": "esfomeado", "count": 24 }, { "enemy": "ossada", "count": 3 }], "maxAlive": 20, "spawnInterval": 10, "maxAttackers": 3 }
+  ]
+}

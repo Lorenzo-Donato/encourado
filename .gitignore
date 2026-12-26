@@ -1,0 +1,11 @@
+.godot/
+bin/
+obj/
+build/
+.mono/
+*.translation
+android/
+.vs/
+.idea/
+*.user
+TestResults/

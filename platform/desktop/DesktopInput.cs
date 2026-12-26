@@ -1,0 +1,64 @@
+using Encourado.Core;
+using Godot;
+using Num = System.Numerics;
+
+namespace Encourado.Game;
+
+/// <summary>Teclado, mouse e controle. A mira segue o último dispositivo usado.</summary>
+public sealed class DesktopInput : IPlayerInput
+{
+    private static readonly (string Action, ActionKind Kind)[] Buttons =
+    [
+        ("dodge", ActionKind.Dodge), ("dash", ActionKind.Dash), ("heavy", ActionKind.Heavy), ("light", ActionKind.Light),
+    ];
+
+    public DesktopInput()
+    {
+        Bind("move_left", [Key.A, Key.Left], [JoyButton.DpadLeft], (JoyAxis.LeftX, -1));
+        Bind("move_right", [Key.D, Key.Right], [JoyButton.DpadRight], (JoyAxis.LeftX, 1));
+        Bind("move_up", [Key.W, Key.Up], [JoyButton.DpadUp], (JoyAxis.LeftY, -1));
+        Bind("move_down", [Key.S, Key.Down], [JoyButton.DpadDown], (JoyAxis.LeftY, 1));
+        Bind("aim_left", [], [], (JoyAxis.RightX, -1));
+        Bind("aim_right", [], [], (JoyAxis.RightX, 1));
+        Bind("aim_up", [], [], (JoyAxis.RightY, -1));
+        Bind("aim_down", [], [], (JoyAxis.RightY, 1));
+        Bind("light", [Key.J], [JoyButton.X], null, MouseButton.Left);
+        Bind("heavy", [Key.K], [JoyButton.Y], null, MouseButton.Right);
+        Bind("dodge", [Key.Space], [JoyButton.A], null);
+        Bind("dash", [Key.Shift], [JoyButton.B, JoyButton.RightShoulder], null);
+        Bind("restart", [Key.R], [], null);
+        Bind("pause", [Key.Escape], [JoyButton.Start], null);
+    }
+
+    /// <summary>Falso quando o último golpe veio do teclado ou do controle: aí a mira é a do movimento.</summary>
+    public bool MouseAim { get; private set; }
+
+    public void Observe(InputEvent e)
+    {
+        if (e is InputEventMouseButton { Pressed: true }) MouseAim = true;
+        else if (e is InputEventJoypadButton || e.IsActionPressed("light") || e.IsActionPressed("heavy")) MouseAim = false;
+    }
+
+    public InputFrame Read(CombatWorld world, Vector2 mouseWorld)
+    {
+        Vector2 move = Input.GetVector("move_left", "move_right", "move_up", "move_down", 0.25f);
+        Vector2 aim = Input.GetVector("aim_left", "aim_right", "aim_up", "aim_down", 0.4f);
+        if (aim == Vector2.Zero && MouseAim) aim = mouseWorld - new Vector2(world.Player.Position.X, world.Player.Position.Y);
+
+        ActionKind pressed = ActionKind.None;
+        foreach ((string action, ActionKind kind) in Buttons)
+            if (Input.IsActionJustPressed(action)) { pressed = kind; break; }
+        return new InputFrame(new Num.Vector2(move.X, move.Y), new Num.Vector2(aim.X, aim.Y), pressed);
+    }
+
+    private static void Bind(string action, Key[] keys, JoyButton[] pads, (JoyAxis Axis, float Sign)? axis, MouseButton mouse = MouseButton.None)
+    {
+        if (InputMap.HasAction(action)) return;
+        InputMap.AddAction(action, 0.25f);
+        // Posição física: WASD continua no lugar em teclados ABNT2, AZERTY etc.
+        foreach (Key k in keys) InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = k });
+        foreach (JoyButton b in pads) InputMap.ActionAddEvent(action, new InputEventJoypadButton { ButtonIndex = b, Device = -1 });
+        if (axis is { } a) InputMap.ActionAddEvent(action, new InputEventJoypadMotion { Axis = a.Axis, AxisValue = a.Sign, Device = -1 });
+        if (mouse != MouseButton.None) InputMap.ActionAddEvent(action, new InputEventMouseButton { ButtonIndex = mouse, Device = -1 });
+    }
+}

@@ -1,0 +1,37 @@
+{
+  "cell": [
+    80,
+    80
+  ],
+  "pivot": "center",
+  "rows": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "encourado": {
+    "idle": [
+      0,
+      0
+    ],
+    "walk": [
+      1,
+      6
+    ],
+    "claw_light": [
+      7,
+      12
+    ]
+  },
+  "esfomeado": {
+    "idle": [
+      0,
+      0
+    ]
+  }
+}

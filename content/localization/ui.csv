@@ -1,0 +1,19 @@
+keys,pt_BR,en
+WAVE,Onda %d,Wave %d
+WAVE_CLEARED,Onda vencida,Wave cleared
+KILLS,%d abates,%d kills
+COMBO,%d golpes,%d hits
+DEAD_TITLE,A terra bebeu você,The earth drank you
+DEAD_HINT,Ataque ou R para voltar à onda %d,Attack or R to retry wave %d
+PAUSED,Pausado,Paused
+RESUME,Continuar,Resume
+RESTART,Recomeçar da onda 1,Restart from wave 1
+QUIT,Sair,Quit
+SET_SHAKE,Tremor da câmera,Camera shake
+SET_FLASH,Clarões,Flashes
+SET_PARTICLES,Partículas,Particles
+SET_BLOOD,Sangue,Blood
+SET_SFX,Efeitos sonoros,Sound effects
+SET_MUSIC,Música,Music
+SET_LANGUAGE,Idioma: Português,Language: English
+HELP,"WASD mover   Mouse mirar\nBotão esq. ou J: leve   Botão dir. ou K: pesado\nEspaço: esquiva   Shift: investida","WASD move   Mouse aim\nLeft button or J: light   Right button or K: heavy\nSpace: dodge   Shift: dash"

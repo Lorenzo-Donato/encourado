@@ -1,0 +1,36 @@
+{
+  "group_id": "d69f11af-9cb7-4643-b2d4-8c412b9cecc6",
+  "states": [
+    {
+      "character": {
+        "id": "c6c52d50-6d46-4751-a85b-31a7ecf3e716",
+        "name": "Idle",
+        "prompt": "Starving drought ghoul, a fictional monster with an emaciated humanoid body, pale ashen grey cracked skin like dried mud, visible ribs, sunken black eye sockets with faint bone-yellow glints, wide hungry jaw, long thin arms with claws, a ragged colourless loincloth. Hunched and lurching forward. Pale ash and bone colours, dark ink shadows, easy to read silhouette.",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T02:17:31.497175+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T02:18:38.675455"
+}
