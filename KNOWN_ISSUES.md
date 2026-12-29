@@ -6,7 +6,8 @@
 - Caititu e boi não têm animação própria de ataque para o norte: usam a caminhada.
 - A escala dos bichos é de jogo, não real: caititu e tatu têm quase a altura do Encourado.
 - Mandacaru (pixel maior) e pedras novas têm densidades de pixel diferentes.
-- **Android não exporta:** faltam Android SDK, caminho do Java e keystore.
+- **Android exporta, mas nunca foi executado em aparelho.** Desempenho, som e toque reais ainda não foram conferidos.
+- Android usa o ícone padrão do Godot.
 - **Windows exporta, mas nunca foi executado.**
-- Toque não existe. Os controles não podem ser remapeados no jogo. Controle físico não foi testado, só eventos simulados.
+- No toque não há mira livre: parado, o golpe vai para o inimigo mais perto; andando, para onde a alavanca aponta. Os controles não podem ser remapeados no jogo. Controle físico não foi testado, só eventos simulados.
 - `--import` imprime um erro sobre `shutdown_adb_on_exit`. Inofensivo.

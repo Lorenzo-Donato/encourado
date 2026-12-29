@@ -1,5 +1,11 @@
 # Changelog
 
+## Playtest no celular (2026-12-29)
+
+- Controles de toque: alavanca flutuante, cinco botões e pausa. Voltar do Android pausa; sair do aplicativo também.
+- No celular a arena ocupa a tela inteira, os menus têm linhas mais altas e "Trocar visual do Encourado" fica na pausa.
+- Exportação para Android funcionando. No computador nada muda.
+
 ## Caatinga e tela inicial (2026-12-26)
 
 - Tela inicial com letreiro em estilo de xilogravura, menu, ajuda, opções e tela cheia. Teclado, mouse e controle.

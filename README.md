@@ -17,6 +17,8 @@ dotnet build Encourado.csproj
 ./godot.sh --path .
 ```
 
+No celular, os controles aparecem na tela. Para ver o mesmo no computador: `./godot.sh --path . -- --touch`.
+
 | Ação | Teclado e mouse | Controle |
 |---|---|---|
 | Mover / mirar | WASD ou setas / mouse | Analógicos |
@@ -36,10 +38,13 @@ Depuração (só em desenvolvimento ou com `-- --dev`): F1 caixas, F2 estatísti
 ```bash
 dotnet test tests
 ./godot.sh --headless --path . -- --input-check                    # teclas, cliques e pausa
+./godot.sh --headless --path . -- --touch-check                    # alavanca, botões, pausa e voltar do Android
 ./godot.sh --headless --path . -- --menu-check                     # tela inicial pelo controle
 ./godot.sh --headless --fixed-fps 60 --path . -- --smoke=5000 --seed=4  # bot joga
 ./godot.sh --path . -- --bot --wave=5                              # assistir ao bot
 mkdir -p build/linux && ./godot.sh --headless --path . --export-release Linux build/linux/encourado.x86_64
 ```
+
+Android: configure no editor o SDK do Android e o Java 17 ou mais novo, defina `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD` e exporte com `--export-release Android build/android/encourado.apk`. Só arm64. Atualizar um jogo já instalado exige a mesma chave.
 
 Documentos: [ROADMAP](ROADMAP.md), [GDD](GAME_DESIGN_DOCUMENT.md), [arquitetura](ARCHITECTURE.md), [arte](ART_BIBLE.md), [lore](LORE_BIBLE.md), [assets](ASSET_REGISTRY.md), [balanceamento](BALANCING.md), [playtest](PLAYTEST.md), [decisões](DECISIONS.md), [problemas](KNOWN_ISSUES.md), [mudanças](CHANGELOG.md), [regras para agentes](AGENTS.md).

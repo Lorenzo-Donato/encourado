@@ -5,6 +5,7 @@ KILLS,%d abates,%d kills
 COMBO,%d golpes,%d hits
 DEAD_TITLE,A terra bebeu você,The earth drank you
 DEAD_HINT,Ataque ou R para voltar à onda %d,Attack or R to retry wave %d
+DEAD_HINT_TOUCH,Toque na tela para voltar à onda %d,Tap the screen to retry wave %d
 PAUSED,Pausado,Paused
 RESUME,Continuar,Resume
 RESTART,Recomeçar da onda 1,Restart from wave 1
@@ -17,6 +18,13 @@ SET_SFX,Efeitos sonoros,Sound effects
 SET_MUSIC,Música,Music
 SET_LANGUAGE,Idioma: Português,Language: English
 HELP,"WASD mover   Mouse mirar\nBotão esq. ou J: leve   Botão dir. ou K: pesado\nEspaço: esquiva   Shift: investida   E: devorar inimigo com gota","WASD move   Mouse aim\nLeft button or J: light   Right button or K: heavy\nSpace: dodge   Shift: dash   E: devour enemy marked with a drop"
+HELP_TOUCH,"Arraste à esquerda para andar. Parado, o golpe mira no inimigo mais perto\nEsquiva protege; investida empurra; devorar acende perto de inimigo com gota","Drag on the left to move. Standing still, strikes aim at the nearest enemy\nDodge protects; dash shoves; devour lights up near an enemy marked with a drop"
+PAD_LIGHT,Leve,Light
+PAD_HEAVY,Pesado,Heavy
+PAD_DODGE,Esquiva,Dodge
+PAD_DASH,Investida,Dash
+PAD_DEVOUR,Devorar,Devour
+SET_SKIN,Trocar visual do Encourado,Change the Encourado's look
 THIRST_SACIADO,Saciado,Sated
 THIRST_SEDENTO,Sedento,Thirsty
 THIRST_FRENESI,Frenesi,Frenzy

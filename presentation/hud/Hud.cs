@@ -41,6 +41,23 @@ public sealed partial class Hud : CanvasLayer
         Place(_debug, 14, 50, 400, 200);
     }
 
+    /// <summary>Reposiciona tudo para telas mais largas ou altas que 640 x 360, longe dos controles de toque.</summary>
+    public void Fit(Vector2 screen, float insetLeft, float insetRight)
+    {
+        float middle = (screen.X - 640) / 2, right = screen.X - insetRight - 250;
+        _hurt.Size = screen;
+        _health.Position = new Vector2(14 + insetLeft, 12);
+        _thirst.Position = new Vector2(102 + insetLeft, 30);
+        _debug.Position = new Vector2(14 + insetLeft, 50);
+        _wave.Position = new Vector2(right, 8);
+        _kills.Position = new Vector2(right, 22);
+        _combo.Position = new Vector2(right, 42);
+        _banner.Position = new Vector2(middle, 92);
+        _hint.Position = new Vector2(middle, 132);
+        _help.Position = new Vector2(middle, 40);
+        _intro.Position = new Vector2(middle, screen.Y - 62);
+    }
+
     public void Announce(string text) { _banner.Text = text; _bannerTime = 1.6f; }
 
     /// <summary>Apresenta uma criatura na primeira vez que ela aparece.</summary>
@@ -71,9 +88,9 @@ public sealed partial class Hud : CanvasLayer
         if (dead) _banner.Text = Tr("DEAD_TITLE");
         _banner.Visible = dead || _bannerTime > 0;
         _hint.Visible = dead;
-        if (dead) _hint.Text = string.Format(Pattern("DEAD_HINT"), world.Director.WaveIndex + 1);
+        if (dead) _hint.Text = string.Format(Pattern(TouchInput.Enabled ? "DEAD_HINT_TOUCH" : "DEAD_HINT"), world.Director.WaveIndex + 1);
         _help.Visible = world.Director.WaveIndex == 0 && !dead;
-        _help.Text = Tr("HELP");
+        _help.Text = Tr(TouchInput.Enabled ? "HELP_TOUCH" : "HELP");
         _debug.Text = debug;
     }
 
