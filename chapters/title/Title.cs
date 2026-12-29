@@ -3,14 +3,14 @@ using Godot;
 namespace Encourado.Game;
 
 /// <summary>
-/// Tela inicial. Argumentos de automação (--bot, --smoke, --shots, --wave, --input-check) pulam direto para a arena;
+/// Tela inicial. Argumentos de automação (--bot, --smoke, --shots, --wave, --input-check, --touch-check) pulam direto para a arena;
 /// --menu-check navega o menu com eventos de controle e teclado; --title-shot=ARQUIVO salva uma captura desta tela e das opções.
 /// </summary>
 public sealed partial class Title : Node2D
 {
     private const string Arena = "res://chapters/sandbox/sandbox.tscn";
     private const float Scale_ = 2.5f; // O fundo tem 256 x 144 e a tela, 640 x 360.
-    private static readonly string[] ArenaArgs = ["bot", "smoke", "shots", "wave", "input-check"];
+    private static readonly string[] ArenaArgs = ["bot", "smoke", "shots", "wave", "input-check", "touch-check"];
 
     private readonly GameSettings _settings = GameSettings.Load();
     private readonly List<VBoxContainer> _pages = [];
@@ -34,6 +34,7 @@ public sealed partial class Title : Node2D
             return;
         }
         DesktopInput.BindMenus();
+        if (TouchInput.Enabled) GetWindow().ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
         _settings.ApplyWindow();
         Input.MouseMode = Input.MouseModeEnum.Visible;
         BuildBackdrop();
@@ -91,11 +92,11 @@ public sealed partial class Title : Node2D
         MenuKit.Button(play, "QUIT", () => { _settings.Save(); GetTree().Quit(); }, 14);
 
         VBoxContainer help = Page(layer, 54, 146, 380, true);
-        help.AddChild(new Label { Text = "HELP" });
+        help.AddChild(new Label { Text = TouchInput.Enabled ? "HELP_TOUCH" : "HELP" });
         help.AddChild(new Label { Text = "HELP_TIPS" });
         _firstHelp = MenuKit.Button(help, "BACK", Home);
 
-        VBoxContainer options = Page(layer, 54, 146, 300, true);
+        VBoxContainer options = Page(layer, 54, TouchInput.Enabled ? 44 : 146, 300, true);
         _firstOption = MenuKit.Settings(options, _settings);
         MenuKit.Button(options, "BACK", Home);
 
@@ -136,6 +137,13 @@ public sealed partial class Title : Node2D
         _settings.Save();
         CreateTween().TweenProperty(_fade, "color:a", 1, 0.45);
         GetTree().CreateTimer(0.5).Timeout += () => GetTree().ChangeSceneToFile(Arena);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what != NotificationWMGoBackRequest || _pages.Count == 0 || _leaving) return;
+        if (_pages[0].IsVisibleInTree()) { _settings.Save(); GetTree().Quit(); }
+        else Home();
     }
 
     public override void _UnhandledInput(InputEvent e)

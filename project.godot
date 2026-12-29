@@ -7,6 +7,7 @@ config/name="ENCOURADO"
 config/description="A Sede e o Santo"
 run/main_scene="res://chapters/title/title.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+config/quit_on_go_back=false
 boot_splash/bg_color=Color(0.07, 0.04, 0.05, 1)
 boot_splash/show_image=false
 
@@ -20,6 +21,7 @@ window/size/viewport_width=640
 window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 

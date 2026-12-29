@@ -4,7 +4,7 @@ Uma milestone só fecha com evidência: teste, build ou playtest registrado. Reo
 
 | # | Milestone | Estado | Falta para concluir |
 |---|---|---|---|
-| 0 | Fundação | Quase concluída | Android (sem SDK nesta máquina); abrir o build Windows em Windows |
+| 0 | Fundação | Quase concluída | Android em aparelho real; abrir o build Windows em Windows |
 | 1 | Auditoria pós-playtest | Concluída | |
 | 2 | Revisão do combate | Implementada, aguardando playtest | Pessoas confirmarem ritmo, pesado e devorar |
 | 3 | Protótipo de arte | Implementada, aguardando **aprovação** | Criadores escolherem a proposta do Encourado (F10) e a escala |

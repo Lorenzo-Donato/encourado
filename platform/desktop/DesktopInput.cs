@@ -47,6 +47,7 @@ public sealed class DesktopInput : IPlayerInput
 
     public void Observe(InputEvent e)
     {
+        if (e.Device == InputEvent.DeviceIdEmulation) return; // Toque virando clique não é mira de mouse.
         if (e is InputEventMouseButton { Pressed: true }) MouseAim = true;
         else if (e is InputEventJoypadButton || e.IsActionPressed("light") || e.IsActionPressed("heavy")) MouseAim = false;
     }

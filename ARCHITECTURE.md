@@ -8,7 +8,7 @@ teclado / controle / bot -> InputFrame -> CombatWorld.Step() -> SimEvent[] -> vi
 
 - **`core/`** é C# puro, sem Godot. Contém todas as regras: movimento, colisão, golpes, IA e ondas. Passo fixo de 1/60 s, determinístico para a mesma semente e entradas.
 - **`presentation/`, `systems/`, `chapters/`** usam Godot. Leem o estado e reagem a eventos, mas nunca alteram a simulação. As posições são interpoladas para monitores acima de 60 Hz.
-- **`platform/`** transforma dispositivos em `InputFrame`. Toque será mais uma implementação de `IPlayerInput`.
+- **`platform/`** transforma dispositivos em `InputFrame`. Toque (`TouchInput`) repassa a leitura ao `DesktopInput` quando não há dedo na tela, então controle físico também funciona no celular.
 - **`content/`** guarda números, ondas e textos. Referência quebrada falha no carregamento.
 - `core/`, `tests/`, `tools/` e `docs/` têm `.gdignore`, para o Godot não importá-los.
 
@@ -34,7 +34,7 @@ Círculos contra caixas bastam para este jogo. Em troca, os testes jogam centena
 |---|---|
 | Linux x86_64 | Exporta e o binário exportado roda (smoke test) |
 | Windows x86_64 | Exporta; **não executado** |
-| Android | Preset criado; exportação **falhou** por faltar Android SDK e keystore |
+| Android | Exporta (arm64, 2026-12-29); **não executado em aparelho** |
 | iOS | Só a partir de macOS |
 | Web | Godot 4 não exporta C# para web |
 
