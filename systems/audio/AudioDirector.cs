@@ -16,11 +16,14 @@ public sealed partial class AudioDirector : Node
     private float _intensity;
 
     public required GameSettings Settings { get; init; }
+    /// <summary>Percussão provisória da arena. A demo desliga: lá a trilha é do MusicDirector.</summary>
+    public bool Percussion { get; init; } = true;
 
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
         for (int i = 0; i < Voices; i++) AddChild(_voices[i] = new AudioStreamPlayer());
+        if (!Percussion) return;
         var loop = GD.Load<AudioStreamWav>("res://assets/audio/combat_loop.wav");
         loop.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
         loop.LoopEnd = (int)(loop.GetLength() * loop.MixRate);
@@ -30,14 +33,20 @@ public sealed partial class AudioDirector : Node
         _music.Play();
     }
 
+    public override void _ExitTree()
+    {
+        _music.Stop();
+        if (!Percussion) _music.Free();
+        foreach (AudioStreamPlayer voice in _voices) voice.Stop();
+        WaitForRelease();
+    }
+
     /// <summary>
     /// Parar um som só o marca: quem o solta é a próxima mixagem, em outra thread.
     /// Fechar o jogo antes disso vaza os sons, então espera algumas mixagens, com teto caso o áudio esteja travado.
     /// </summary>
-    public override void _ExitTree()
+    public static void WaitForRelease()
     {
-        _music.Stop();
-        foreach (AudioStreamPlayer voice in _voices) voice.Stop();
         ulong deadline = Time.GetTicksMsec() + MaxReleaseMs;
         double last = AudioServer.GetTimeSinceLastMix();
         for (int mixes = 0; mixes < ReleaseMixes && Time.GetTicksMsec() < deadline;)

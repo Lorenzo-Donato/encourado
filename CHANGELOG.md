@@ -1,5 +1,12 @@
 # Changelog
 
+## Demo v1.1: trilha (2026-12-31)
+
+- Trilha de forró pé-de-serra com heavy metal: base da Bodega (96 BPM), caatinga de dia (144 BPM) e camada da noite e do Frenesi, sincronizada com a do dia.
+- `MusicDirector`: cruza as faixas na porteira, abre a camada à 0h ou no Frenesi, baixa 4 dB na conversa e 2 dB no quadro de impacto. Números em `data/tuning/music.json` (F8 recarrega).
+- `tools/gen_music.py` gera e confere as faixas; volumes, BPM e distorção em `tools/music/mix.json`, notas em `tools/music/score.py`.
+- A percussão provisória ficou só na arena e no título.
+
 ## Demo v1 (2026-12-31)
 
 - "Jogar" abre a demo: Bodega, terreiro e caatinga numa cena contínua. A arena antiga continua em "Arena de teste".

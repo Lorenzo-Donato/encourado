@@ -1,0 +1,22 @@
+{
+  "bpm_hub": 96,
+  "bpm_caatinga": 144,
+  "lufs": -14.0,
+  "pico_db": -1.5,
+  "corte_grave_hz": 55,
+  "qualidade_ogg": 6,
+  "distorcao": 1.0,
+  "sanfona_musette_cents": 11,
+
+  "hub": {
+    "zabumba": 0, "bacalhau": -12, "triangulo": -17, "baixo": -4, "sanfona": -5, "vento": -11,
+    "espaco_violao_db": -6
+  },
+  "dia": {
+    "zabumba": -2, "bacalhau": -5, "triangulo": -11, "prato": -13, "baixo": -4,
+    "guitarra": 0, "solo": 0, "sanfona": 1, "sanfona_baixos": -10
+  },
+  "noite": {
+    "bumbo_duplo": -1, "bacalhau": -6, "prato": -13, "guitarra": 0, "solo": -5, "sanfona": -3
+  }
+}
