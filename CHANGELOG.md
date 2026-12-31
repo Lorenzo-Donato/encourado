@@ -1,5 +1,16 @@
 # Changelog
 
+## Demo v1 (2026-12-31)
+
+- "Jogar" abre a demo: Bodega, terreiro e caatinga numa cena contínua. A arena antiga continua em "Arena de teste".
+- Kit do Lu: peixeira abre o Talho, facão detona, chicote puxa, esquiva segurada vira investida, passo leve, aparar, execução com 35% de vida e Frenesi por variedade.
+- Compadre Fulô: treino de sete lições, missão das moedas, três trilhas de melhoria, consumíveis e regeneração do equipamento a cada 3 mortes. Chave "Upgrades Grátis" no balcão, desligada por padrão.
+- Itens: cachaça, garrafa de fogo, escudo de fumaça canalizado e pemba com fumo para voltar ao terreiro.
+- Relógio contínuo com paletas cordel-16 de dia, entardecer e noite. Bicho zumbificado só a partir da 0h. A interface fica sempre no dia.
+- Morte custa metade das moedas e 3 horas. O progresso fica salvo entre sessões.
+- Diálogos em português e inglês com o busto na horizontal, quadros de impacto e controles de toque próprios.
+- Corrigido: Lu morria em pé, porque o quadro da queda não avançava.
+
 ## Playtest no celular (2026-12-29)
 
 - Controles de toque: alavanca flutuante, cinco botões e pausa. Voltar do Android pausa; sair do aplicativo também.

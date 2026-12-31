@@ -2,7 +2,7 @@
 
 Beat 'em up top-down de horror folclórico nordestino. Stray Byte (Lorenzo Donato e Luiz).
 
-**Estado:** arena de combate revisada após o primeiro playtest. Arte experimental; o Encourado ainda não foi aprovado.
+**Estado:** Demo v1 jogável, com sprites de combate ainda provisórios.
 
 ## Requisitos
 
@@ -18,6 +18,21 @@ dotnet build Encourado.csproj
 ```
 
 No celular, os controles aparecem na tela. Para ver o mesmo no computador: `./godot.sh --path . -- --touch`.
+
+### Demo v1
+
+| Ação | Teclado e mouse | Controle |
+|---|---|---|
+| Mover / passo leve | WASD / Alt ou Ctrl | Analógico (pouca inclinação é passo leve) |
+| Peixeira / facão / chicote | J ou botão esquerdo / K ou botão direito / L | X / Y / B |
+| Esquiva / investida | Espaço / segurar Espaço | A / segurar A |
+| Aparar | Q ou Shift | RB |
+| Conversar e executar | E ou F | LB |
+| Cachaça, fogo, fumo (segurar), pemba | 1, 2, 3, 4 | Direcional |
+
+Depuração: F1 caixas, F2 números, F3 lento, F4 quadro a quadro, F5 invencível, F6 +3 h, F7 +50 moedas, F8 recarrega os JSON, F9 mata os bichos, F10 visual, F11 pula o treino.
+
+### Arena de teste
 
 | Ação | Teclado e mouse | Controle |
 |---|---|---|
@@ -42,6 +57,10 @@ dotnet test tests
 ./godot.sh --headless --path . -- --menu-check                     # tela inicial pelo controle
 ./godot.sh --headless --fixed-fps 60 --path . -- --smoke=5000 --seed=4  # bot joga
 ./godot.sh --path . -- --bot --wave=5                              # assistir ao bot
+./godot.sh --headless --path . -- --demo-check                     # demo: teclas, conversa, balcão, relógio, teleporte
+./godot.sh --headless --path . -- --demo-touch-check               # o mesmo com toque
+./godot.sh --headless --fixed-fps 60 --path . -- --demo-smoke=12000 --seed=3
+./godot.sh --path . -- --demo-tour=/tmp/capturas                   # capturas das telas
 mkdir -p build/linux && ./godot.sh --headless --path . --export-release Linux build/linux/encourado.x86_64
 ```
 

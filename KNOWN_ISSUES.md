@@ -11,3 +11,13 @@
 - **Windows exporta, mas nunca foi executado.**
 - No toque não há mira livre: parado, o golpe vai para o inimigo mais perto; andando, para onde a alavanca aponta. Os controles não podem ser remapeados no jogo. Controle físico não foi testado, só eventos simulados.
 - `--import` imprime um erro sobre `shutdown_adb_on_exit`. Inofensivo.
+
+## Demo v1
+
+- As folhas de combate são as antigas. Aparar, chicote, beber, fumar e riscar o chão usam poses existentes com desenho por cima, até chegarem as folhas de 8 direções.
+- O Lu que se remonta no Ponto Riscado (arte nova) tem visual diferente do Lu de combate (arte antiga).
+- Os bustos têm fundo de pergaminho pintado, sem transparência.
+- Não há gravação do violão. O som espacial toca sozinho quando existir `assets/audio/espacial2d/fulo_violao.ogg`.
+- As falas são **Proposta**, à espera dos criadores.
+- Bicho zumbificado é a mesma folha com outra cor.
+- Economia e dificuldade foram conferidas por conta e por robô, não por gente jogando.

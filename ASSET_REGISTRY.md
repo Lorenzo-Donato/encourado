@@ -9,6 +9,20 @@
 
 O laço de percussão usa a célula rítmica do baião, sem citar melodia ou gravação existente. A fonte da interface é a padrão embutida no Godot.
 
+## Pacote da Demo v1, 2026-12-31 (em uso)
+
+Origem: pasta "Encourado - Bilhetes" do Google Drive, produzida por Luiz Flor com o Antigravity. Paleta cordel-16 mais o contorno #180E12. Conferidos com `tools/check_art.py` e o toolkit do Lorenzo: nenhum pixel semitransparente, solto ou fora da paleta.
+
+| Arquivos | Uso |
+|---|---|
+| `assets/palettes/cordel-16-*.gpl` | Paletas de dia, entardecer e noite |
+| `assets/map/tiles`, `bodega`, `props` | Chão, Bodega em duas camadas e peças |
+| `assets/items/items_e_vfx_hud` | Ícones dos itens e da moeda |
+| `assets/sprites/player/lu_respawn_pedacos`, `lu_spawn_fumaca` | Chegadas no Ponto Riscado |
+| `assets/sprites/npcs/compadre_fulo_balanco`, `boneco_treino` | Compadre Fulô e boneco |
+| `assets/vfx/vfx_impact_frames_combo` | Quadros de impacto |
+| `assets/portraits/*.png` | Seis bustos pintados, verticais, com fundo de pergaminho |
+
 ## PixelLab
 
 ### Lote de 2026-12-26 (em uso no jogo)

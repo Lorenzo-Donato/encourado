@@ -12,6 +12,12 @@ teclado / controle / bot -> InputFrame -> CombatWorld.Step() -> SimEvent[] -> vi
 - **`content/`** guarda números, ondas e textos. Referência quebrada falha no carregamento.
 - `core/`, `tests/`, `tools/` e `docs/` têm `.gdignore`, para o Godot não importá-los.
 
+## Demo v1
+
+`DemoSession` (`core/demo/`) envolve o `CombatWorld`: treino, missão, melhorias, relógio, bandos, morte e teleporte. As regras da demo só ligam quando o JSON de combate tem a chave `demo`; a arena usa o mesmo motor sem elas. `DemoRegiao` (`scripts/World/`) liga entrada, sessão e cenas. Conversa e balcão pausam a árvore. Dados em `data/tuning/` e `data/world/`; F8 relê os quatro arquivos sem reiniciar, e arquivo com erro não troca nada. O mapa nasce de `tools/build_region.py`.
+
+Camadas: mundo 0, troca de paleta 1, quadro de impacto 2, interface 3, toque, conversa e balcão 4, pausa 5.
+
 ## Por que não usar a física do Godot
 
 Círculos contra caixas bastam para este jogo. Em troca, os testes jogam centenas de lutas em segundos e o hitbox não depende da ordem dos nós. **Custo:** colisão com formas complexas ou tilemaps grandes exigirá código próprio (grade espacial). Reavaliar na M3 ou se um capítulo pedir terreno irregular.
