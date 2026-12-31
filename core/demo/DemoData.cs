@@ -149,6 +149,8 @@ public sealed record CaptionDef(string Pt, string En)
 public sealed record DialogueFile
 {
     public required Dictionary<string, SceneDef> Scenes { get; init; }
+    /// <summary>Onde começa o recorte horizontal de um busto vertical, em fração da altura. Busto já horizontal ignora.</summary>
+    public Dictionary<string, float> PortraitTop { get; set; } = [];
     public required Dictionary<string, CaptionDef> Captions { get; init; }
 }
 
@@ -158,6 +160,7 @@ public sealed record DialogueFile
 [JsonSerializable(typeof(RegionDef))]
 [JsonSerializable(typeof(EconomyFile))]
 [JsonSerializable(typeof(DialogueFile))]
+[JsonSerializable(typeof(DemoSave))]
 internal sealed partial class DemoJson : JsonSerializerContext;
 
 /// <summary>Os quatro JSON da demo, lidos e conferidos juntos. Erro em um deles não troca nenhum.</summary>

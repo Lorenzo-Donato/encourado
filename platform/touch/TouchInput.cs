@@ -14,15 +14,29 @@ public sealed partial class TouchInput : CanvasLayer, IPlayerInput
     private const int NoFinger = -1;
 
     /// <summary>Celular de verdade, ou --touch no computador para testar.</summary>
-    public static bool Enabled { get; } = OS.HasFeature("mobile") || OS.GetCmdlineUserArgs().Any(a => a.TrimStart('-').Split('=')[0] is "touch" or "touch-check");
+    public static bool Enabled { get; } = OS.HasFeature("mobile") || OS.GetCmdlineUserArgs().Any(a => a.TrimStart('-').Split('=')[0] is "touch" or "touch-check" or "demo-touch-check");
 
     private sealed record Pad(ActionKind Kind, string Key, Vector2 FromCorner, float Radius)
     {
         public int Finger = NoFinger;
+        /// <summary>Item da barra: a interface desenha, aqui só se toca.</summary>
+        public int Slot { get; init; } = -1;
     }
 
+    /// <summary>Demo v1: cinco botões fixos, um que só aparece quando serve e os quatro itens da barra.</summary>
+    private static Pad[] DemoPads() =>
+    [
+        new(ActionKind.Light, "PAD_PEIXEIRA", new Vector2(-50, -50), 31),
+        new(ActionKind.Heavy, "PAD_FACAO", new Vector2(-117, -36), 26),
+        new(ActionKind.Whip, "PAD_CHICOTE", new Vector2(-104, -98), 25),
+        new(ActionKind.Dodge, "PAD_DODGE", new Vector2(-42, -118), 26),
+        new(ActionKind.Parry, "PAD_APARAR", new Vector2(-100, -156), 23),
+        new(ActionKind.Devour, "PAD_DEVOUR", new Vector2(-42, -178), 27),
+        .. Enumerable.Range(0, 4).Select(i => new Pad(ActionKind.Item1 + i, "", Vector2.Zero, 13) { Slot = i }),
+    ];
+
     /// <summary>Posições a partir do canto inferior direito. Perto de 1 cm de diâmetro num celular comum.</summary>
-    private readonly Pad[] _pads =
+    private Pad[] _pads =
     [
         new(ActionKind.Light, "PAD_LIGHT", new Vector2(-50, -50), 31),
         new(ActionKind.Heavy, "PAD_HEAVY", new Vector2(-118, -38), 26),
@@ -39,6 +53,11 @@ public sealed partial class TouchInput : CanvasLayer, IPlayerInput
 
     public required IPlayerInput Fallback { get; init; }
     public required Action Pause { get; init; }
+    /// <summary>Troca para os botões da demo.</summary>
+    public bool Demo { init { if (value) _pads = DemoPads(); _demo = value; } }
+    /// <summary>Chave do texto do botão contextual da demo (conversar, executar), ou nulo para escondê-lo.</summary>
+    public string? Context { get; set; }
+    private readonly bool _demo;
 
     /// <summary>Tela visível e faixas a evitar por causa do recorte da câmera, em unidades do jogo.</summary>
     public Vector2 Screen { get; private set; } = new(640, 360);
@@ -95,8 +114,8 @@ public sealed partial class TouchInput : CanvasLayer, IPlayerInput
         // Um dedo que "ficou" preso por perda de foco não pode segurar a alavanca.
         Lift(finger);
         if (at.DistanceTo(PauseCenter) < 28) { Pause(); return; }
-        if (_dead) { _presses.Enqueue(ActionKind.Light); return; }
-        Pad? pad = _pads.Where(p => at.DistanceTo(Center(p)) < p.Radius + HitPadding).MinBy(p => at.DistanceTo(Center(p)) - p.Radius);
+        if (_dead) { if (!_demo) _presses.Enqueue(ActionKind.Light); return; }
+        Pad? pad = _pads.Where(p => (!_demo || p.Kind != ActionKind.Devour || Context is not null) && at.DistanceTo(Center(p)) < p.Radius + HitPadding).MinBy(p => at.DistanceTo(Center(p)) - p.Radius);
         if (pad is not null)
         {
             pad.Finger = finger;
@@ -123,7 +142,12 @@ public sealed partial class TouchInput : CanvasLayer, IPlayerInput
         _presses.Clear();
     }
 
-    private Vector2 Center(Pad p) => Screen + p.FromCorner - new Vector2(InsetRight, 0);
+    /// <summary>Centro de um botão, para os testes tocarem no lugar certo.</summary>
+    public Vector2 CenterOf(ActionKind kind) => Center(_pads.First(p => p.Kind == kind));
+
+    private bool Held(ActionKind kind) => _pads.Any(p => p.Kind == kind && p.Finger != NoFinger);
+
+    private Vector2 Center(Pad p) => p.Slot >= 0 ? HudDesktopMobile.ItemCenter(p.Slot, Screen) : Screen + p.FromCorner - new Vector2(InsetRight, 0);
 
     private Vector2 Stick()
     {
@@ -138,11 +162,13 @@ public sealed partial class TouchInput : CanvasLayer, IPlayerInput
         _prey = world.FindDevourable() is not null;
         Vector2 stick = Stick();
         bool pressed = _presses.TryDequeue(out ActionKind action);
-        if (stick == Vector2.Zero && !pressed) return Fallback.Read(world, mouseWorld);
+        bool holding = _demo && _pads.Any(p => p.Finger != NoFinger);
+        if (stick == Vector2.Zero && !pressed && !holding) return Fallback.Read(world, mouseWorld);
 
         // Parado, o golpe vira para o inimigo mais perto. Andando, vale a direção da alavanca.
         Num.Vector2 aim = stick == Vector2.Zero ? NearestEnemy(world) : Num.Vector2.Zero;
-        return new InputFrame(new Num.Vector2(stick.X, stick.Y), aim, action);
+        var frame = new InputFrame(new Num.Vector2(stick.X, stick.Y), aim, action);
+        return !_demo ? frame : frame with { EvadeHeld = Held(ActionKind.Dodge), LightHeld = Held(ActionKind.Light), SmokeHeld = Held(ActionKind.Item3) };
     }
 
     private static Num.Vector2 NearestEnemy(CombatWorld world)
@@ -183,11 +209,13 @@ public sealed partial class TouchInput : CanvasLayer, IPlayerInput
 
             foreach (Pad p in t._pads)
             {
-                bool down = p.Finger != NoFinger, idle = p.Kind == ActionKind.Devour && !t._prey;
+                if (p.Slot >= 0 || t._demo && p.Kind == ActionKind.Devour && t.Context is null) continue;
+                bool lure = p.Kind == ActionKind.Devour && (t._demo || t._prey);
+                bool down = p.Finger != NoFinger, idle = p.Kind == ActionKind.Devour && !lure;
                 Vector2 at = t.Center(p);
-                Disc(at, p.Radius, down || p.Kind == ActionKind.Devour && t._prey ? Blood : Ink, idle ? 0.22f : down ? 0.85f : 0.5f);
+                Disc(at, p.Radius, down || lure ? Blood : Ink, idle ? 0.22f : down ? 0.85f : 0.5f);
                 Font font = ThemeDB.FallbackFont;
-                string text = Tr(p.Key);
+                string text = Tr(t._demo && p.Kind == ActionKind.Devour ? t.Context! : p.Key);
                 float width = font.GetStringSize(text, HorizontalAlignment.Left, -1, 10).X;
                 DrawString(font, at + new Vector2(-width / 2, 4), text, HorizontalAlignment.Left, -1, 10, new Color(Bone, idle ? 0.35f : 0.95f));
             }

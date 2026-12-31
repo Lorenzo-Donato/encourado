@@ -28,6 +28,8 @@ public sealed partial class Player
     public int ItemSlot { get; private set; } = -1;
     public ArrivalKind Arrival { get; private set; }
     public float MaxStamina => _def.Stamina;
+    public int ArrivalTicks => _arrivalTicks;
+    public int RitualTicks => _rules?.Items.RitualTicks ?? 1;
 
     /// <summary>Equipamento gasto: as melhorias continuam compradas, mas sem efeito até o conserto.</summary>
     public bool Worn { get; internal set; }
@@ -43,7 +45,7 @@ public sealed partial class Player
     }
 
     /// <summary>Volta inteiro num ponto, tocando a chegada em pedaços ou na fumaça.</summary>
-    internal void Arrive(Vector2 at, ArrivalKind kind, int ticks)
+    public void Arrive(Vector2 at, ArrivalKind kind, int ticks)
     {
         Position = PreviousPosition = at;
         Velocity = Knock = Vector2.Zero;

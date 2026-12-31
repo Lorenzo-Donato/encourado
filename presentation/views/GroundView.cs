@@ -4,10 +4,10 @@ using Godot;
 namespace Encourado.Game;
 
 /// <summary>Chão e manchas permanentes. Fica abaixo de todos os atores.</summary>
-public sealed partial class GroundView : Node2D
+public sealed partial class GroundView : Node2D, IStainable
 {
-    private const int MaxStains = 420, Tile = 32;
-    private readonly Stains _stains = new();
+    private const int Tile = 32;
+    private readonly StainsView _stains = new();
     // Precisa ser campo: o desenho guarda só o RID, e uma variável local seria coletada, deixando o chão branco.
     private readonly Texture2D _texture = GD.Load<Texture2D>("res://assets/tiles/ground.png");
 
@@ -109,29 +109,5 @@ public sealed partial class GroundView : Node2D
                 float width = Mathf.Min(_varas.GetWidth(), w + 6 - x);
                 DrawTextureRectRegion(_varas, new Rect2(x, y - _varas.GetHeight(), width, _varas.GetHeight()), new Rect2(0, 0, width, _varas.GetHeight()), new Color(0.85f, 0.76f, 0.74f));
             }
-    }
-
-    private sealed partial class Stains : Node2D
-    {
-        private readonly Queue<(Vector2 At, float Radius, Color Color)> _items = [];
-
-        public void Add(Vector2 at, float radius, Color color)
-        {
-            if (_items.Count >= MaxStains) _items.Dequeue();
-            _items.Enqueue((at.Round(), radius, color));
-            QueueRedraw();
-        }
-
-        public void Clear() { _items.Clear(); QueueRedraw(); }
-
-        public override void _Draw()
-        {
-            foreach ((Vector2 at, float radius, Color color) in _items)
-            {
-                float r = Mathf.Round(radius);
-                DrawRect(new Rect2(at.X - r, at.Y - r / 2, r * 2, r), color);
-                DrawRect(new Rect2(at.X - r / 2, at.Y - r * 0.8f, r, r * 1.6f), color);
-            }
-        }
     }
 }

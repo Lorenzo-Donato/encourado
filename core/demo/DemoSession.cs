@@ -7,6 +7,29 @@ public enum DemoStage { Intro, Training, Mission, Hunt, Done }
 /// <summary>Lições no boneco, na ordem.</summary>
 public enum Lesson { Peixeira, Facao, Chicote, Esquiva, Investida, Aparar, Execucao, Done }
 
+/// <summary>O que fica guardado entre uma sessão e outra.</summary>
+public sealed record DemoSave
+{
+    public DemoStage Stage { get; set; }
+    public int Coins { get; set; }
+    public float Clock { get; set; }
+    public int Wear { get; set; }
+    public bool FreeUpgrades { get; set; }
+    public Dictionary<string, int> Upgrades { get; set; } = [];
+    public int Garrafas { get; set; }
+    public int Charutos { get; set; }
+    public int Pembas { get; set; }
+
+    public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this, DemoJson.Default.DemoSave);
+
+    /// <summary>Nulo se o arquivo estiver estragado: melhor recomeçar que travar.</summary>
+    public static DemoSave? FromJson(string json)
+    {
+        try { return System.Text.Json.JsonSerializer.Deserialize(json, DemoJson.Default.DemoSave); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+}
+
 /// <summary>
 /// A demo em volta da luta: terreiro, treino, missão das moedas, melhorias, relógio, bandos, morte e teleporte.
 /// Não conhece a engine; a cena lê o estado e reage aos eventos de World.Events.
@@ -305,10 +328,15 @@ public sealed class DemoSession
     private void StartHunt()
     {
         Stage = DemoStage.Hunt;
-        GateOpen = true;
-        World.Content.Encounter.Obstacles.RemoveAll(o => o.Kind == RegionDef.GateKind);
+        OpenGate();
         World.Emit(new(SimEventKind.GateOpened, Data.Region.Porteira.Vector));
         Caption("porteira");
+    }
+
+    private void OpenGate()
+    {
+        GateOpen = true;
+        World.Content.Encounter.Obstacles.RemoveAll(o => o.Kind == RegionDef.GateKind);
     }
 
     /// <summary>A Bodega enche cachaça e cachimbo de graça.</summary>
@@ -337,7 +365,7 @@ public sealed class DemoSession
         return true;
     }
 
-    private bool CanAffordSomething => Worn ? RepairPrice <= Coins : Data.Economy.Upgrades.Any(u => PriceOf(u) <= Coins);
+    public bool CanAffordSomething => Worn ? RepairPrice <= Coins : Data.Economy.Upgrades.Any(u => PriceOf(u) <= Coins);
 
     /// <summary>Regenera o equipamento gasto e devolve o efeito das melhorias.</summary>
     public bool Repair()
@@ -403,6 +431,31 @@ public sealed class DemoSession
         World.Player.Arrive(Data.Region.PontoRiscado.Vector, kind, ticks);
         AdvanceClock(Rules.Clock.JumpHours);
         Refill();
+    }
+
+    // ---- Progresso guardado
+
+    public DemoSave Export() => new()
+    {
+        Stage = Stage, Coins = Coins, Clock = Clock, Wear = Wear, Upgrades = new(Upgrades), FreeUpgrades = FreeUpgrades,
+        Garrafas = Satchel.Garrafas, Charutos = Satchel.Charutos, Pembas = Satchel.Pembas,
+    };
+
+    /// <summary>Retoma o progresso no Ponto Riscado. O treino incompleto recomeça do primeiro golpe.</summary>
+    public void Import(DemoSave save)
+    {
+        Coins = Math.Max(0, save.Coins);
+        Clock = Math.Max(0, save.Clock);
+        FreeUpgrades = save.FreeUpgrades;
+        foreach (UpgradeDef u in Data.Economy.Upgrades)
+            if (save.Upgrades.GetValueOrDefault(u.Id) is > 0 and var level) Upgrades[u.Id] = Math.Min(level, u.Prices.Count);
+        (Satchel.Garrafas, Satchel.Charutos, Satchel.Pembas) = (save.Garrafas, save.Charutos, save.Pembas);
+        SetWear(save.Wear);
+        Refill();
+        if (save.Stage >= DemoStage.Mission) { Lesson = Lesson.Done; Stage = DemoStage.Mission; }
+        if (save.Stage < DemoStage.Hunt) return;
+        Stage = save.Stage;
+        OpenGate();
     }
 
     // ---- Atalhos de desenvolvimento e testes

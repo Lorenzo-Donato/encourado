@@ -11,6 +11,7 @@ public sealed partial class PauseMenu : CanvasLayer
     public required Action Restart { get; init; }
     public required Action ToTitle { get; init; }
     public required Action NextSkin { get; init; }
+    public string RestartKey { get; init; } = "RESTART";
 
     public Vector2 ResumeCenter => _resume.GetGlobalRect().GetCenter();
 
@@ -33,7 +34,7 @@ public sealed partial class PauseMenu : CanvasLayer
         MenuKit.Settings(box, Settings);
         // No celular não há F10: a comparação de visuais fica aqui.
         if (TouchInput.Enabled) MenuKit.Button(box, "SET_SKIN", () => { Toggle(); NextSkin(); });
-        MenuKit.Button(box, "RESTART", () => { Toggle(); Restart(); });
+        MenuKit.Button(box, RestartKey, () => { Toggle(); Restart(); });
         MenuKit.Button(box, "TO_TITLE", () => { Toggle(); ToTitle(); });
     }
 

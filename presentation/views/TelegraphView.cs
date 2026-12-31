@@ -17,7 +17,7 @@ public sealed partial class TelegraphView : Node2D
             if (e.Phase != AttackPhase.Startup) continue;
             AttackDef a = e.Attack!;
             float t = e.StateFrame / (float)a.Startup;
-            if (a.ProjectileSpeed > 0) { AimLine(e, a, t); continue; }
+            if (a.ProjectileSpeed > 0) { foreach (System.Numerics.Vector2 way in World.ShotWays(e, a)) AimLine(e, way, a, t); continue; }
             // O avanço do golpe faz parte da área perigosa.
             float reach = a.Range + a.Lunge * a.Active * CombatWorld.Dt;
             Vector2 at = e.Position.ToGodot();
@@ -29,12 +29,12 @@ public sealed partial class TelegraphView : Node2D
     }
 
     /// <summary>Linha de tiro: para na pedra, mostrando que ali é cobertura.</summary>
-    private void AimLine(Enemy e, AttackDef a, float t)
+    private void AimLine(Enemy e, System.Numerics.Vector2 way, AttackDef a, float t)
     {
         System.Numerics.Vector2 end = e.Position;
         for (float d = 0; d < a.Range; d += 8)
         {
-            System.Numerics.Vector2 next = e.Position + e.Facing * d;
+            System.Numerics.Vector2 next = e.Position + way * d;
             if (World.Content.Encounter.Obstacles.Any(o => o.BlocksShots && Geometry.SegmentHitsBox(end, next, o.Box))) break;
             end = next;
         }
@@ -45,6 +45,8 @@ public sealed partial class TelegraphView : Node2D
     private void Sector(Vector2 at, float angle, float arcDegrees, float radius, Color color)
     {
         if (radius < 2) return;
+        // Volta completa: o leque fecharia sobre si mesmo.
+        if (arcDegrees >= 359) { DrawCircle(at, radius, color); return; }
         const int steps = 12;
         float arc = Mathf.DegToRad(arcDegrees);
         var points = new Vector2[steps + 2];

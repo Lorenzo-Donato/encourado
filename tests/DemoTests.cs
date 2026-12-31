@@ -431,6 +431,22 @@ public class DemoTests
         Assert.Equal((120f, coins - price), (s.World.Player.MaxStamina, s.Coins));
     }
 
+    [Fact]
+    public void Saved_progress_comes_back_whole()
+    {
+        DemoSession s = Field();
+        s.DebugCoins(100);
+        UpgradeDef lungs = s.Data.Economy.Upgrades.Single(u => u.Id == "folego");
+        s.Buy(lungs);
+        s.DebugJump(20);
+        var again = new DemoSession(Data(), 1);
+        again.Import(DemoSave.FromJson(s.Export().ToJson())!);
+        Assert.Equal((85, 1, DemoStage.Hunt, true), (again.Coins, again.LevelsOwned, again.Stage, again.GateOpen));
+        Assert.Equal(120, again.World.Player.MaxStamina);
+        Assert.Equal(s.Hour.Hour, again.Hour.Hour);
+        Assert.Null(DemoSave.FromJson("{estragado"));
+    }
+
     /// <summary>Contas prometidas no comentário de demo_upgrades_economy.json.</summary>
     [Fact]
     public void Economy_is_balanced()

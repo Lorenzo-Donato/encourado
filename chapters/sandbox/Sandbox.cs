@@ -11,7 +11,6 @@ public sealed partial class Sandbox : Node2D
 {
     private const string CombatPath = "res://content/combat/combat.json";
     private const string EncounterPath = "res://content/encounters/sandbox.json";
-    private static readonly Color HitFlash = new(1, 0.95f, 0.85f), HurtFlash = new(1, 0.25f, 0.2f);
     private static readonly int[] ShotTicks = [90, 260, 420, 640, 900, 1300];
 
     /// <summary>Propostas visuais do protagonista, em avaliação pelos criadores.</summary>
@@ -32,6 +31,7 @@ public sealed partial class Sandbox : Node2D
     private TelegraphView _telegraphs = null!;
     private DebugView _debugView = null!;
     private CameraRig _camera = null!;
+    private CombatFeedback _feedback = null!;
     private Hud _hud = null!;
     private PauseMenu _pause = null!;
     private AudioDirector _audio = null!;
@@ -81,6 +81,7 @@ public sealed partial class Sandbox : Node2D
         AddChild(_effects = new EffectsView { Settings = _settings, Ground = _ground, World = _world });
         AddChild(_debugView = new DebugView { World = _world });
         AddChild(_camera = new CameraRig { Settings = _settings });
+        _feedback = new CombatFeedback(_settings, _effects, _ground, _camera, _world);
         AddChild(_hud = new Hud());
         AddChild(_audio = new AudioDirector { Settings = _settings });
         AddChild(_pause = new PauseMenu { Settings = _settings, NextSkin = NextSkin, Restart = () => Restart(0), ToTitle = () => GetTree().ChangeSceneToFile("res://chapters/title/title.tscn") });
@@ -250,9 +251,6 @@ public sealed partial class Sandbox : Node2D
         }
     }
 
-    /// <summary>Planta solta seiva, não sangue.</summary>
-    private static bool IsPlant(ActorView? view) => view?.Actor is Enemy { Def.Id: "xiquexique" };
-
     private void AddView(Actor actor, string sheet)
     {
         var view = new ActorView(actor, sheet);
@@ -264,66 +262,13 @@ public sealed partial class Sandbox : Node2D
     private void React(in SimEvent e)
     {
         _audio.React(e);
-        Vector2 at = e.Position.ToGodot(), dir = e.Direction.ToGodot();
         ActorView? view = _views.GetValueOrDefault(e.ActorId);
+        _feedback.React(e, view);
         switch (e.Kind)
         {
-            case SimEventKind.Swing:
-                _effects.AddSlash(at, dir, e.Attack!, e.ActorId == 0);
-                if (e.Attack!.Id is "dash_heavy" or "boi_marrada" or "heavy")
-                {
-                    _effects.AddRing(at, e.Attack.Range + 8, new Color(0.95f, 0.76f, 0.5f));
-                    _camera.Kick(0.25f);
-                }
-                break;
-            case SimEventKind.Hit:
-                view?.Flash(_settings.Flash, HitFlash);
-                _effects.AddBlood(at, dir, 5 + e.Value / 4, 90 + e.Value * 4, IsPlant(view));
-                _effects.AddNumber(at, e.Value, e.Value >= 20);
-                _camera.Kick(e.Attack?.Shake ?? 0.06f);
-                break;
-            case SimEventKind.Kill:
-                _effects.AddBlood(at, dir, 18, 210, IsPlant(view));
-                if (_settings.Blood > 0 && !IsPlant(view)) _ground.Stain(at, 6, new Color(0.36f, 0.06f, 0.1f, 0.55f * _settings.Blood));
-                break;
-            case SimEventKind.PlayerHurt or SimEventKind.PlayerDied:
-                view?.Flash(_settings.Flash, HurtFlash);
-                _hud.HurtFlash(0.32f * _settings.Flash);
-                _effects.AddBlood(at, dir, 12, 130);
-                _effects.AddNumber(at, e.Value, true, true);
-                _camera.Kick(e.Attack?.Shake ?? 0.4f);
-                break;
-            case SimEventKind.Evaded: _effects.AddRing(at, 26, new Color(0.6f, 0.85f, 0.9f)); break;
+            case SimEventKind.PlayerHurt or SimEventKind.PlayerDied: _hud.HurtFlash(0.32f * _settings.Flash); break;
             case SimEventKind.Denied: _hud.Deny(); break;
-            case SimEventKind.Blocked:
-                _effects.AddSpark(at + new Vector2(0, -10), dir);
-                _effects.AddRing(at, 16, new Color(1, 0.88f, 0.55f));
-                break;
-            case SimEventKind.GuardBroken:
-                _effects.AddSpark(at + new Vector2(0, -10), dir);
-                _effects.AddRing(at, 34, new Color(1, 0.7f, 0.35f));
-                _camera.Kick(0.35f);
-                break;
-            case SimEventKind.Reclaimed: _effects.AddReclaim(at, e.Value); break;
-            case SimEventKind.DevourStarted: _effects.AddBlood(at, -dir, 10, 60); break;
-            case SimEventKind.Devoured:
-                _effects.AddBlood(at, -dir, 24, 120);
-                _effects.AddReclaim(_world.Player.Position.ToGodot(), e.Value);
-                _effects.AddRing(_world.Player.Position.ToGodot(), 30, new Color(0.9f, 0.15f, 0.2f));
-                _camera.Kick(0.3f);
-                break;
-            case SimEventKind.ShotBroken: _effects.AddSpark(at + new Vector2(0, -8), dir); break;
-            case SimEventKind.Dodge: _effects.AddDust(at, -dir, 7); break;
-            case SimEventKind.Dash: _effects.AddDust(at, -dir, 14); break;
-            case SimEventKind.Spawn:
-                _effects.AddDust(at, Vector2.Up, 10);
-                if (view?.Actor is Enemy newcomer && _met.Add(newcomer.Def.Id)) _hud.Introduce(newcomer.Def.Id);
-                break;
-            case SimEventKind.WallSlam:
-                _effects.AddRing(at, 24, new Color(0.95f, 0.8f, 0.6f));
-                _effects.AddDust(at, dir, 14);
-                _camera.Kick(0.3f);
-                break;
+            case SimEventKind.Spawn when view?.Actor is Enemy newcomer && _met.Add(newcomer.Def.Id): _hud.Introduce(newcomer.Def.Id); break;
             case SimEventKind.WaveStarted: _hud.Announce(Tr("WAVE").Replace("%d", e.Value.ToString())); break;
             case SimEventKind.WaveCleared: _hud.Announce(Tr("WAVE_CLEARED")); break;
         }

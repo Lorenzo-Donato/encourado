@@ -24,7 +24,7 @@
   ],
   "props": {"ponto_riscado": {"cell": 0, "foot": 52, "w": 0, "h": 0, "blocksShots": true, "blocksSight": true}, "cruzeiro_encruzilhada": {"cell": 1, "foot": 62, "w": 40, "h": 14, "blocksShots": false, "blocksSight": false}, "cerca_horizontal": {"cell": 2, "foot": 55, "w": 0, "h": 0, "blocksShots": true, "blocksSight": true}, "cerca_vertical": {"cell": 3, "foot": 62, "w": 0, "h": 0, "blocksShots": true, "blocksSight": true}, "lajedo_grande": {"cell": 6, "foot": 55, "w": 46, "h": 20, "blocksShots": true, "blocksSight": true}, "pilha_pedras": {"cell": 7, "foot": 52, "w": 36, "h": 14, "blocksShots": true, "blocksSight": true}, "jurema_seca": {"cell": 8, "foot": 61, "w": 14, "h": 10, "blocksShots": true, "blocksSight": true}, "moita_espinhosa": {"cell": 9, "foot": 55, "w": 26, "h": 9, "blocksShots": false, "blocksSight": false}, "ossada_cranio": {"cell": 10, "foot": 50, "w": 0, "h": 0, "blocksShots": true, "blocksSight": true}, "placa_encruzilhada": {"cell": 11, "foot": 57, "w": 10, "h": 6, "blocksShots": false, "blocksSight": false}, "mandacaru": {"tile": "cactus", "foot": 69, "w": 20, "h": 14}},
   "trail": [
-    {"x": 464, "y": 576, "w": 64, "h": 192},
+    {"x": 448, "y": 576, "w": 96, "h": 192},
     {"x": 464, "y": 704, "w": 704, "h": 64},
     {"x": 1120, "y": 320, "w": 64, "h": 448},
     {"x": 1120, "y": 320, "w": 448, "h": 64},
