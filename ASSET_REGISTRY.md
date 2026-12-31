@@ -21,7 +21,7 @@ Origem: pasta "Encourado - Bilhetes" do Google Drive, produzida por Luiz Flor co
 | `assets/sprites/player/lu_respawn_pedacos`, `lu_spawn_fumaca` | Chegadas no Ponto Riscado |
 | `assets/sprites/npcs/compadre_fulo_balanco`, `boneco_treino` | Compadre Fulô e boneco |
 | `assets/vfx/vfx_impact_frames_combo` | Quadros de impacto |
-| `assets/portraits/*.png` | Seis bustos pintados, verticais, com fundo de pergaminho |
+| `assets/portraits/*.png` | Seis bustos pintados, 1280x720, fundo transparente |
 
 ## PixelLab
 

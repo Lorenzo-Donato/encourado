@@ -62,7 +62,7 @@ public sealed partial class HudDesktopMobile : CanvasLayer
     public void Announce(string text) { _banner.Text = text; _bannerTime = 1.8f; }
     public void HurtFlash(float amount) => _hurt.Color = new Color(_hurt.Color, amount);
     public void Deny() => _panel.Deny = 1;
-    public void ClearCaptions() { _captions.Clear(); _captionTime = 0; }
+    public void ClearCaptions() { _captions.Clear(); _captionTime = 0; _caption.Visible = false; }
 
     public void Sync(float delta, string debug)
     {

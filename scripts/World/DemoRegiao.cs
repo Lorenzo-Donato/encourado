@@ -58,7 +58,7 @@ public sealed partial class DemoRegiao : Node2D
         _smoke = args.TryGetValue("demo-smoke", out string? t) ? Math.Max(1, t.ToInt()) : 0;
         _dev = OS.IsDebugBuild() || args.ContainsKey("dev");
         // Teste automático nunca lê nem grava o progresso de quem joga.
-        _saves = !args.Keys.Any(a => a is "demo-check" or "demo-touch-check" or "demo-smoke" or "demo-tour");
+        _saves = !args.Keys.Any(a => a is "demo-check" or "demo-touch-check" or "demo-smoke" or "demo-tour" or "demo-film");
         if (TouchInput.Enabled)
         {
             GetWindow().ContentScaleAspect = Window.ContentScaleAspectEnum.Expand;
@@ -78,6 +78,7 @@ public sealed partial class DemoRegiao : Node2D
         }
         if (args.ContainsKey("demo-check") || args.ContainsKey("demo-touch-check")) Check(args.ContainsKey("demo-touch-check"));
         if (args.TryGetValue("demo-tour", out string? folder)) Tour(folder);
+        if (args.ContainsKey("demo-film")) Film();
     }
 
     private static DemoContent LoadContent()
@@ -217,6 +218,7 @@ public sealed partial class DemoRegiao : Node2D
     {
         // A mercadoria vem antes da conversa fiada: só o balcão pula direto para a loja.
         if (scene == "balcao") { _session.Finish(scene); OpenShop(); return; }
+        _hud.ClearCaptions();
         _dialogue.Open(_session.Data.Dialogue, scene, action =>
         {
             _holdInput = 6;

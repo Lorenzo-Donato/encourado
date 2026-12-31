@@ -51,7 +51,7 @@ Fechado por Luiz Flor. Números marcados com * foram escolhidos na implementaç�
 | Melhorias | Permanentes. A cada 3* mortes o equipamento gasta e elas param de valer até regenerar (3* moedas por nível) |
 | Economia* | 26 melhorias somam 645 moedas; limpar o mapa rende perto de 195. Um teste cobra a proporção |
 | Escudo de fumaça | Canalizado: segurar aumenta. Teto de 40* em 2 s no cachimbo e 70* em 2,5 s no charuto |
-| Busto | Horizontal. Os atuais são verticais e entram recortados; versão horizontal com o mesmo nome entra inteira, sem mudar código |
+| Busto | Horizontal, 16:9 (1280x720), fundo transparente. Sai da borda de baixo da caixa e passa um pouco da de cima |
 | Regras em `core/demo/` | Testáveis sem a engine; cenas e scripts seguem a árvore `scenes/` e `scripts/` do pacote de produção |
 | Noite por LUT, luz por pontilhado | Tudo fica nas 16 cores: perto do lampião a cor volta à do dia. Não usa `PointLight2D`, que criaria tons fora da paleta |
 | Contorno #180E12 | Fica fora das 16 cores; na troca de paleta acompanha o Nanquim |

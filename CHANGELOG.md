@@ -8,7 +8,8 @@
 - Itens: cachaça, garrafa de fogo, escudo de fumaça canalizado e pemba com fumo para voltar ao terreiro.
 - Relógio contínuo com paletas cordel-16 de dia, entardecer e noite. Bicho zumbificado só a partir da 0h. A interface fica sempre no dia.
 - Morte custa metade das moedas e 3 horas. O progresso fica salvo entre sessões.
-- Diálogos em português e inglês com o busto na horizontal, quadros de impacto e controles de toque próprios.
+- Diálogos em português e inglês com os seis bustos 16:9 transparentes, quadros de impacto e controles de toque próprios.
+- `--demo-film` joga um roteiro de cenas para gravar vídeo na nuvem com o Movie Maker do Godot.
 - Corrigido: Lu morria em pé, porque o quadro da queda não avançava.
 
 ## Playtest no celular (2026-12-29)

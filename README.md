@@ -61,6 +61,7 @@ dotnet test tests
 ./godot.sh --headless --path . -- --demo-touch-check               # o mesmo com toque
 ./godot.sh --headless --fixed-fps 60 --path . -- --demo-smoke=12000 --seed=3
 ./godot.sh --path . -- --demo-tour=/tmp/capturas                   # capturas das telas
+xvfb-run -a ./godot.sh --path . --write-movie /tmp/filme.avi --fixed-fps 30 -- --demo-film   # vídeo de apresentação
 mkdir -p build/linux && ./godot.sh --headless --path . --export-release Linux build/linux/encourado.x86_64
 ```
 

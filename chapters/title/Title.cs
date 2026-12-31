@@ -11,7 +11,7 @@ public sealed partial class Title : Node2D
     private const string Arena = "res://chapters/sandbox/sandbox.tscn", Demo = "res://scenes/world/DemoRegiao.tscn";
     private const float Scale_ = 2.5f; // O fundo tem 256 x 144 e a tela, 640 x 360.
     private static readonly string[] ArenaArgs = ["bot", "smoke", "shots", "wave", "input-check", "touch-check"];
-    private static readonly string[] DemoArgs = ["demo", "demo-check", "demo-touch-check", "demo-smoke", "demo-tour"];
+    private static readonly string[] DemoArgs = ["demo", "demo-check", "demo-touch-check", "demo-smoke", "demo-tour", "demo-film"];
 
     private readonly GameSettings _settings = GameSettings.Load();
     private readonly List<VBoxContainer> _pages = [];

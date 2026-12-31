@@ -467,6 +467,7 @@ public sealed class DemoSession
         foreach (SimEvent e in World.Events.ToArray()) React(e);
     }
     public void DebugJump(float hours) => AdvanceClock(hours);
+    public void DebugRefill() => ResetCamps();
     public void DebugSkip()
     {
         if (Stage >= DemoStage.Hunt) return;

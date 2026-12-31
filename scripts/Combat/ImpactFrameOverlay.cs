@@ -48,7 +48,7 @@ public sealed partial class ImpactFrameOverlay : CanvasLayer
 
     public void Play(string sequence)
     {
-        ulong now = Time.GetTicksMsec();
+        ulong now = GameClock.Msec;
         if (Settings is null || Settings.Flash <= 0.05f || Shown > 0 && now - _last < (ulong)MinGapMs) return;
         _last = now;
         Shown++;

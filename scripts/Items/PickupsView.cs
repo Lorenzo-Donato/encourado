@@ -13,7 +13,7 @@ public sealed partial class PickupsView : Node2D
 
     public override void _Draw()
     {
-        float now = Time.GetTicksMsec() / 1000f, alpha = (float)Engine.GetPhysicsInterpolationFraction();
+        float now = GameClock.Msec / 1000f, alpha = (float)Engine.GetPhysicsInterpolationFraction();
         foreach (FireZone f in World.Fires)
         {
             float left = 1 - f.Age / (float)f.Total, r = f.Radius * Mathf.Min(1, f.Age / 6f);

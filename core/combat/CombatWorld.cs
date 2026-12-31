@@ -140,6 +140,9 @@ public sealed partial class CombatWorld
     }
 
     /// <summary>Inimigo fraco o bastante para ser devorado, o mais perto primeiro.</summary>
+    /// <summary>Tira os bichos de cena sem matar: não conta abate nem solta moeda.</summary>
+    public void DismissEnemies() => _enemies.RemoveAll(e => !e.Def.Immortal);
+
     public Enemy? FindDevourable() => _enemies.Where(CanDevour).MinBy(e => Vector2.DistanceSquared(e.Position, Player.Position));
 
     public bool CanDevour(Enemy e) => CanBeHit(e) && e.State != ActorState.Held

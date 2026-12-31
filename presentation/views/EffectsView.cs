@@ -164,7 +164,7 @@ public sealed partial class EffectsView : Node2D
     /// <summary>Peixeira girando e garrafa em arco, com o pavio aceso.</summary>
     private void DrawThrown(Projectile p, Vector2 at)
     {
-        float spin = Time.GetTicksMsec() / 45f;
+        float spin = GameClock.Msec / 45f;
         if (p.Kind == ShotKind.Blade)
         {
             Vector2 way = Vector2.FromAngle(spin) * 9;

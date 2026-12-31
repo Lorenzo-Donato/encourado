@@ -109,14 +109,14 @@ public sealed partial class ActorView : Node2D
             ? new Vector2(Actor.Hitstop % 2 == 0 ? 1.5f : -1.5f, 0) : Vector2.Zero;
 
         _lift = Mathf.MoveToward(_lift, Actor is Enemy { Airborne: true } ? Actor.Phase == AttackPhase.Active ? 4 : 20 : 0, delta * 130);
-        _sprite.Position += new Vector2(0, -_lift - (_lift > 10 ? 2 * Mathf.Sin(Time.GetTicksMsec() / 190f + Actor.Id) : 0));
+        _sprite.Position += new Vector2(0, -_lift - (_lift > 10 ? 2 * Mathf.Sin(GameClock.Msec / 190f + Actor.Id) : 0));
 
         float hidden = 0, opacity = 1;
         _sprite.Rotation = Actor.State switch
         {
             ActorState.Staggered => (Actor.Knock.X >= 0 ? 0.16f : -0.16f) * (1 - Actor.StateFrame / (float)Math.Max(1, Actor.StaggerFrames)),
             ActorState.Dashing or ActorState.Dodging => f.X * 0.22f,
-            ActorState.Held => 0.25f * Mathf.Sin(Actor.Id + Time.GetTicksMsec() / 45f) * 0.4f,
+            ActorState.Held => 0.25f * Mathf.Sin(Actor.Id + GameClock.Msec / 45f) * 0.4f,
             _ => 0,
         };
         if (Actor.State == ActorState.Spawning)
@@ -166,7 +166,7 @@ public sealed partial class ActorView : Node2D
     /// <summary>Boneco: parado, balança ao apanhar e fica pendurado quando dá para executar.</summary>
     private void PoseStrip(StripSheet strip)
     {
-        if (Actor.State is ActorState.Held || Devourable) Show(strip, "stagger_execucao", Time.GetTicksMsec() / 1000f);
+        if (Actor.State is ActorState.Held || Devourable) Show(strip, "stagger_execucao", GameClock.Msec / 1000f);
         else if (Actor.State is ActorState.Staggered) Show(strip, "hit_reacao", Actor.StateFrame / 60f);
         else if (Actor.Phase != AttackPhase.None) Show(strip, "hit_reacao", Actor.Phase == AttackPhase.Startup ? 0.17f : 0);
         else Show(strip, "idle", 0);
@@ -189,7 +189,7 @@ public sealed partial class ActorView : Node2D
     private void DrawKit(Player p)
     {
         var bone = new Color(0.957f, 0.918f, 0.824f);
-        float now = Time.GetTicksMsec() / 1000f;
+        float now = GameClock.Msec / 1000f;
         if (p.Frenzy)
             for (int i = 0; i < 6; i++)
             {
@@ -255,7 +255,7 @@ public sealed partial class ActorView : Node2D
         if (Devourable)
         {
             // Gota de sangue: este dá para devorar.
-            float y = top - 7 + Mathf.Sin(Time.GetTicksMsec() / 120f) * 1.5f;
+            float y = top - 7 + Mathf.Sin(GameClock.Msec / 120f) * 1.5f;
             var dark = new Color(0.1f, 0.02f, 0.04f);
             DrawColoredPolygon([new(0, y - 7), new(5, y + 1), new(-5, y + 1)], dark);
             DrawCircle(new Vector2(0, y + 1), 5, dark);
@@ -283,7 +283,7 @@ public sealed partial class ActorView : Node2D
         if (Actor.State is not ActorState.Free) return 0;
         float speed = Actor.Velocity.Length();
         // Quem voa bate as asas mesmo parado.
-        if (Actor is Enemy { Def.Flies: true }) return Column("walk", (int)(Time.GetTicksMsec() / 75 + (ulong)Actor.Id));
+        if (Actor is Enemy { Def.Flies: true }) return Column("walk", (int)(GameClock.Msec / 75 + (ulong)Actor.Id));
         if (speed < 14) { _walk = 0; return 0; }
         // O passo avança com a distância percorrida, então os pés não patinam.
         _walk += speed * delta / (_sheet.Data.Height * 0.15f);

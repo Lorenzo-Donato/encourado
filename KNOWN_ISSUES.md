@@ -16,7 +16,8 @@
 
 - As folhas de combate são as antigas. Aparar, chicote, beber, fumar e riscar o chão usam poses existentes com desenho por cima, até chegarem as folhas de 8 direções.
 - O Lu que se remonta no Ponto Riscado (arte nova) tem visual diferente do Lu de combate (arte antiga).
-- Os bustos têm fundo de pergaminho pintado, sem transparência.
+- A Ceifa 360° quase não pega quem está em volta: a peixeira leva o Lu para a frente e o bando fica fora do alcance (visto no vídeo de 31/12).
+- Os bustos têm uma borda fina semitransparente (0,2% da imagem), fora da regra de alfa cheio dos sprites; em pintura não aparece na tela.
 - Não há gravação do violão. O som espacial toca sozinho quando existir `assets/audio/espacial2d/fulo_violao.ogg`.
 - As falas são **Proposta**, à espera dos criadores.
 - Bicho zumbificado é a mesma folha com outra cor.

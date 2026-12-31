@@ -1,7 +1,5 @@
 {
   // Falas de rascunho para a demo andar. PROPOSTA: texto final é de Luiz Flor e Lorenzo.
-  // Os bustos atuais são verticais: aqui fica a altura do rosto para o recorte horizontal. Versão horizontal com o mesmo nome entra inteira.
-  "portraitTop": { "lu_neutro": 0.085, "lu_irritado": 0.105, "lu_cinico": 0.075, "fulo_ironico": 0.10, "fulo_serio": 0.085, "fulo_tocando": 0.10 },
   "scenes": {
     "intro": { "lines": [
       { "portrait": "fulo_tocando", "pt": "Caiu inteiro dessa vez. Quase inteiro.", "en": "Landed in one piece this time. Nearly." },
