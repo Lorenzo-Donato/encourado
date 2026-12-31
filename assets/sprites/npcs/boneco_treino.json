@@ -1,0 +1,41 @@
+{
+  "sprite": "boneco_treino.png",
+  "cell_width": 80,
+  "cell_height": 80,
+  "columns": 8,
+  "rows": 1,
+  "palette": "cordel-16-dia",
+  "outline_hex": "#180E12",
+  "fps": 10,
+  "character": "Boneco de Treino / Pancada (Terreiro Seguro N0)",
+  "cell_size": 80,
+  "foot_y": 73,
+  "height": 62,
+  "directions": [
+    "S"
+  ],
+  "animations": {
+    "idle": {
+      "row": 0,
+      "start_frame": 0,
+      "frame_count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "hit_reacao": {
+      "row": 0,
+      "start_frame": 1,
+      "frame_count": 4,
+      "fps": 12,
+      "loop": false,
+      "impact_frame": 1
+    },
+    "stagger_execucao": {
+      "row": 0,
+      "start_frame": 5,
+      "frame_count": 3,
+      "fps": 6,
+      "loop": true
+    }
+  }
+}

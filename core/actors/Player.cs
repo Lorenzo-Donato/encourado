@@ -2,10 +2,10 @@ using System.Numerics;
 
 namespace Encourado.Core;
 
-public sealed class Player : Actor
+public sealed partial class Player : Actor
 {
-    private readonly PlayerDef _def;
-    private readonly InputBuffer _buffer;
+    private PlayerDef _def;
+    private InputBuffer _buffer;
     private bool _refused;
     private AttackDef? _comboSource;
     private int _comboGrace, _staminaDelay, _reclaimHold;
@@ -18,12 +18,14 @@ public sealed class Player : Actor
     public float Thirst { get; private set; }
     /// <summary>Vida perdida que ainda pode ser recuperada batendo.</summary>
     public float Reclaimable { get; private set; }
-    public ThirstState ThirstState => _def.ThirstStates.FindLast(s => Thirst >= s.From)!;
+    public ThirstState ThirstState => Frenzy ? _def.ThirstStates[^1]
+        : _rules is null ? _def.ThirstStates.FindLast(s => Thirst >= s.From)! : _def.ThirstStates[..^1].FindLast(s => Thirst >= s.From)!;
     public Enemy? Victim { get; private set; }
     public ActionKind Buffered => _buffer.Pending;
 
-    public Player(PlayerDef def)
+    public Player(PlayerDef def, DemoRules? rules = null)
     {
+        _rules = rules;
         _def = def;
         _buffer = new InputBuffer(def.BufferWindow);
         Stamina = def.Stamina;
@@ -42,13 +44,16 @@ public sealed class Player : Actor
         if (DashCooldown > 0) DashCooldown--;
         if (_comboGrace > 0 && --_comboGrace == 0) _comboSource = null;
 
-        if (State == ActorState.Dead) { Velocity = Vector2.Zero; return; }
+        // O quadro avança mesmo morto: é ele que faz o corpo tombar.
+        if (State == ActorState.Dead) { Velocity = Vector2.Zero; StateFrame++; return; }
+        if (State == ActorState.Spawning) { UpdateArrival(); return; }
         UpdateResources(world);
+        if (_rules is not null) UpdateDemo(world, input);
         StateFrame++;
         switch (State)
         {
             case ActorState.Free:
-                Locomotion(input, 1);
+                Locomotion(input, Walking ? _rules!.Movement.WalkScale : 1);
                 break;
             case ActorState.Attacking:
                 UpdateAttack(world);
@@ -56,6 +61,16 @@ public sealed class Player : Actor
             case ActorState.Dodging:
                 Velocity = Facing * _def.DodgeSpeed * (1 - 0.65f * StateFrame / _def.DodgeFrames);
                 if (StateFrame >= _def.DodgeFrames) { DodgeCooldown = _def.DodgeCooldown; Enter(ActorState.Free); }
+                break;
+            case ActorState.Dashing when _rules is not null:
+                UpdateRun(world, input);
+                break;
+            case ActorState.Parrying:
+                Velocity = Vector2.Zero;
+                if (StateFrame >= _rules!.Parry.Total) Enter(ActorState.Free);
+                break;
+            case ActorState.UsingItem:
+                UpdateItem(world, input);
                 break;
             case ActorState.Dashing:
                 Velocity = Facing * _def.DashSpeed;
@@ -82,7 +97,8 @@ public sealed class Player : Actor
         else Stamina = MathF.Min(_def.Stamina, Stamina + _def.StaminaRegen * ThirstState.StaminaRegen * CombatWorld.Dt);
         if (_reclaimHold > 0) _reclaimHold--;
         else Reclaimable = MathF.Max(0, Reclaimable - _def.ReclaimDecay * CombatWorld.Dt);
-        if (world.Director.Fighting) Thirst = MathF.Min(100, Thirst + _def.ThirstPerSecond * CombatWorld.Dt);
+        if (_rules is not null) UpdateStyle(world);
+        else if (world.Director.Fighting) Thirst = MathF.Min(100, Thirst + _def.ThirstPerSecond * CombatWorld.Dt);
     }
 
     private void Spend(float cost)
@@ -102,15 +118,16 @@ public sealed class Player : Actor
     }
 
     /// <summary>Um golpe do jogador causou dano cheio: devolve fôlego e parte do sangue perdido.</summary>
-    internal void OnHitLanded(CombatWorld world, AttackDef attack, int damage, bool reclaims)
+    internal void OnHitLanded(CombatWorld world, AttackDef attack, int damage, bool reclaims, float reclaimScale = 1)
     {
         if (!_refunded)
         {
             _refunded = true;
             Stamina = MathF.Min(_def.Stamina, Stamina + attack.StaminaGain);
+            if (_rules is not null) StyleFromHit(world, attack);
         }
         if (!reclaims || Reclaimable <= 0) return;
-        float amount = MathF.Min(Reclaimable, damage * attack.Reclaim * ThirstState.Reclaim);
+        float amount = MathF.Min(Reclaimable, damage * attack.Reclaim * ThirstState.Reclaim * reclaimScale);
         Reclaimable -= amount;
         // Vida é inteira; a fração fica guardada para o próximo golpe.
         _healCarry += amount;
@@ -131,6 +148,7 @@ public sealed class Player : Actor
     internal void OnDamaged(int damage)
     {
         ReleaseVictim();
+        if (_rules is not null) StyleFromHurt();
         Reclaimable = MathF.Min(_def.ReclaimCap, Reclaimable + damage * _def.ReclaimFraction);
         Reclaimable = MathF.Min(Reclaimable, MaxHealth - Health);
         _reclaimHold = _def.ReclaimHold;
@@ -151,6 +169,7 @@ public sealed class Player : Actor
         Victim = victim;
         victim.Enter(ActorState.Held);
         victim.Knock = Vector2.Zero;
+        if (_rules is not null) Invulnerable = Math.Max(Invulnerable, _def.DevourFrames + _rules.Execution.ExtraInvulnerable);
         world.Emit(new(SimEventKind.DevourStarted, victim.Position, Facing, victim.Id));
         return true;
     }
@@ -161,6 +180,7 @@ public sealed class Player : Actor
         Victim = null;
         Enter(ActorState.Free);
         if (victim is not { State: ActorState.Held }) return;
+        if (_rules is not null) { FinishExecution(world, victim); return; }
         // Quanto maior a sede, mais o sangue alimenta: devorar em sequência rende cada vez menos.
         int heal = (int)(_def.DevourHealBase + _def.DevourHealThirst * Thirst / 100);
         Heal(heal);
@@ -171,7 +191,7 @@ public sealed class Player : Actor
 
     private void Locomotion(in InputFrame input, float scale)
     {
-        Vector2 move = input.Move.Length() > 1 ? Vector2.Normalize(input.Move) : input.Move;
+        Vector2 move = input.Move.Length() > 1 || Walking && input.Move != Vector2.Zero ? Vector2.Normalize(input.Move) : input.Move;
         Velocity = Geometry.MoveToward(Velocity, move * _def.Speed * scale, _def.Acceleration * CombatWorld.Dt);
         if (move.LengthSquared() > 0.01f) Facing = Vector2.Normalize(move);
     }
@@ -179,11 +199,15 @@ public sealed class Player : Actor
     private void UpdateAttack(CombatWorld world)
     {
         AttackDef attack = Attack!;
-        if (StateFrame == attack.Startup) world.Emit(new(SimEventKind.Swing, Position, Facing, Id, 0, attack));
+        if (StateFrame == attack.Startup)
+        {
+            if (attack.ProjectileSpeed > 0) world.ThrowBlade(attack);
+            else world.Emit(new(SimEventKind.Swing, Position, Facing, Id, 0, attack));
+        }
         Velocity = Phase == AttackPhase.Recovery
             ? Geometry.MoveToward(Velocity, Vector2.Zero, 1600 * CombatWorld.Dt)
             : Facing * attack.Lunge;
-        if (Phase == AttackPhase.Active) world.ResolvePlayerAttack(attack);
+        if (Phase == AttackPhase.Active && attack.ProjectileSpeed <= 0) world.ResolvePlayerAttack(attack);
         if (StateFrame >= attack.Total)
         {
             RememberCombo(attack);
@@ -204,6 +228,7 @@ public sealed class Player : Actor
         {
             ActionKind.Dodge => CanEvade() && DodgeCooldown == 0 && StartDodge(world, input),
             ActionKind.Dash => CanEvade() && DashCooldown == 0 && StartDash(world, input),
+            ActionKind.Whip or ActionKind.Parry or >= ActionKind.Item1 => _rules is not null && TryDemoAction(world, input, action),
             ActionKind.Devour => CanEvade() && StartDevour(world),
             ActionKind.Light or ActionKind.Heavy => TryAttack(world, input, action == ActionKind.Heavy),
             _ => false,
@@ -214,6 +239,7 @@ public sealed class Player : Actor
     private bool CanEvade() => State switch
     {
         ActorState.Free => true,
+        ActorState.Dashing => _rules is not null,
         ActorState.Attacking => Phase == AttackPhase.Recovery || (Phase == AttackPhase.Startup && !Attack!.Commit),
         _ => false,
     };
@@ -262,7 +288,11 @@ public sealed class Player : Actor
                 return false;
         }
         if (next is null) return false;
-        AttackDef attack = world.Content.Attacks[next];
+        return Begin(world, input, world.Content.Attacks[Unlocked(world, next, heavy)]);
+    }
+
+    private bool Begin(CombatWorld world, in InputFrame input, AttackDef attack)
+    {
         if (!CanAfford(world, attack.Stamina)) return false;
         Spend(attack.Stamina);
         _refunded = false;
@@ -270,6 +300,7 @@ public sealed class Player : Actor
         Vector2 wanted = Geometry.SafeNormalize(input.Aim, Geometry.SafeNormalize(input.Move, Facing));
         Facing = world.AssistAim(wanted, _def.AimAssistRange, _def.AimAssistDegrees);
         ForgetCombo();
+        CountStreak(attack);
         BeginAttack(attack);
         return true;
     }

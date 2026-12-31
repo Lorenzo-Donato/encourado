@@ -2,7 +2,7 @@
 
 Beat 'em up top-down de horror folclórico nordestino. Stray Byte (Lorenzo Donato e Luiz).
 
-**Estado:** arena de combate revisada após o primeiro playtest. Arte experimental; o Encourado ainda não foi aprovado.
+**Estado:** Demo v1 jogável, com sprites de combate ainda provisórios.
 
 ## Requisitos
 
@@ -16,6 +16,23 @@ dotnet build Encourado.csproj
 ./godot.sh --headless --path . --import   # só na primeira vez ou após mudar assets
 ./godot.sh --path .
 ```
+
+No celular, os controles aparecem na tela. Para ver o mesmo no computador: `./godot.sh --path . -- --touch`.
+
+### Demo v1
+
+| Ação | Teclado e mouse | Controle |
+|---|---|---|
+| Mover / passo leve | WASD / Alt ou Ctrl | Analógico (pouca inclinação é passo leve) |
+| Peixeira / facão / chicote | J ou botão esquerdo / K ou botão direito / L | X / Y / B |
+| Esquiva / investida | Espaço / segurar Espaço | A / segurar A |
+| Aparar | Q ou Shift | RB |
+| Conversar e executar | E ou F | LB |
+| Cachaça, fogo, fumo (segurar), pemba | 1, 2, 3, 4 | Direcional |
+
+Depuração: F1 caixas, F2 números, F3 lento, F4 quadro a quadro, F5 invencível, F6 +3 h, F7 +50 moedas, F8 recarrega os JSON, F9 mata os bichos, F10 visual, F11 pula o treino.
+
+### Arena de teste
 
 | Ação | Teclado e mouse | Controle |
 |---|---|---|
@@ -36,10 +53,18 @@ Depuração (só em desenvolvimento ou com `-- --dev`): F1 caixas, F2 estatísti
 ```bash
 dotnet test tests
 ./godot.sh --headless --path . -- --input-check                    # teclas, cliques e pausa
+./godot.sh --headless --path . -- --touch-check                    # alavanca, botões, pausa e voltar do Android
 ./godot.sh --headless --path . -- --menu-check                     # tela inicial pelo controle
 ./godot.sh --headless --fixed-fps 60 --path . -- --smoke=5000 --seed=4  # bot joga
 ./godot.sh --path . -- --bot --wave=5                              # assistir ao bot
+./godot.sh --headless --path . -- --demo-check                     # demo: teclas, conversa, balcão, relógio, teleporte
+./godot.sh --headless --path . -- --demo-touch-check               # o mesmo com toque
+./godot.sh --headless --fixed-fps 60 --path . -- --demo-smoke=12000 --seed=3
+./godot.sh --path . -- --demo-tour=/tmp/capturas                   # capturas das telas
+xvfb-run -a ./godot.sh --path . --write-movie /tmp/filme.avi --fixed-fps 30 -- --demo-film   # vídeo de apresentação
 mkdir -p build/linux && ./godot.sh --headless --path . --export-release Linux build/linux/encourado.x86_64
 ```
+
+Android: configure no editor o SDK do Android e o Java 17 ou mais novo, defina `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD` e exporte com `--export-release Android build/android/encourado.apk`. Só arm64. Atualizar um jogo já instalado exige a mesma chave.
 
 Documentos: [ROADMAP](ROADMAP.md), [GDD](GAME_DESIGN_DOCUMENT.md), [arquitetura](ARCHITECTURE.md), [arte](ART_BIBLE.md), [lore](LORE_BIBLE.md), [assets](ASSET_REGISTRY.md), [balanceamento](BALANCING.md), [playtest](PLAYTEST.md), [decisões](DECISIONS.md), [problemas](KNOWN_ISSUES.md), [mudanças](CHANGELOG.md), [regras para agentes](AGENTS.md).

@@ -3,14 +3,15 @@ using Godot;
 namespace Encourado.Game;
 
 /// <summary>
-/// Tela inicial. Argumentos de automação (--bot, --smoke, --shots, --wave, --input-check) pulam direto para a arena;
+/// Tela inicial. Jogar abre a demo; a arena antiga continua em "Arena de teste". Argumentos --demo* pulam para a demo. Argumentos de automação (--bot, --smoke, --shots, --wave, --input-check, --touch-check) pulam direto para a arena;
 /// --menu-check navega o menu com eventos de controle e teclado; --title-shot=ARQUIVO salva uma captura desta tela e das opções.
 /// </summary>
 public sealed partial class Title : Node2D
 {
-    private const string Arena = "res://chapters/sandbox/sandbox.tscn";
+    private const string Arena = "res://chapters/sandbox/sandbox.tscn", Demo = "res://scenes/world/DemoRegiao.tscn";
     private const float Scale_ = 2.5f; // O fundo tem 256 x 144 e a tela, 640 x 360.
-    private static readonly string[] ArenaArgs = ["bot", "smoke", "shots", "wave", "input-check"];
+    private static readonly string[] ArenaArgs = ["bot", "smoke", "shots", "wave", "input-check", "touch-check"];
+    private static readonly string[] DemoArgs = ["demo", "demo-check", "demo-touch-check", "demo-smoke", "demo-tour", "demo-film"];
 
     private readonly GameSettings _settings = GameSettings.Load();
     private readonly List<VBoxContainer> _pages = [];
@@ -28,12 +29,18 @@ public sealed partial class Title : Node2D
     {
         TranslationServer.SetLocale(_settings.Language);
         string[] args = [.. OS.GetCmdlineUserArgs().Select(a => a.TrimStart('-'))];
+        if (args.Any(a => DemoArgs.Contains(a.Split('=')[0])))
+        {
+            Callable.From(() => GetTree().ChangeSceneToFile(Demo)).CallDeferred();
+            return;
+        }
         if (args.Any(a => ArenaArgs.Contains(a.Split('=')[0])))
         {
             Callable.From(() => GetTree().ChangeSceneToFile(Arena)).CallDeferred();
             return;
         }
         DesktopInput.BindMenus();
+        if (TouchInput.Enabled) GetWindow().ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
         _settings.ApplyWindow();
         Input.MouseMode = Input.MouseModeEnum.Visible;
         BuildBackdrop();
@@ -84,18 +91,19 @@ public sealed partial class Title : Node2D
     {
         var layer = new CanvasLayer();
         AddChild(layer);
-        VBoxContainer play = Page(layer, 54, 206, 150);
-        _firstPlay = MenuKit.Button(play, "PLAY", Play, 14);
+        VBoxContainer play = Page(layer, 54, 192, 150);
+        _firstPlay = MenuKit.Button(play, "PLAY", () => Play(Demo), 14);
         MenuKit.Button(play, "HOW_TO", () => Open(1, _firstHelp), 14);
         MenuKit.Button(play, "OPTIONS", () => Open(2, _firstOption), 14);
+        MenuKit.Button(play, "PLAY_ARENA", () => Play(Arena), 14);
         MenuKit.Button(play, "QUIT", () => { _settings.Save(); GetTree().Quit(); }, 14);
 
         VBoxContainer help = Page(layer, 54, 146, 380, true);
-        help.AddChild(new Label { Text = "HELP" });
-        help.AddChild(new Label { Text = "HELP_TIPS" });
+        help.AddChild(new Label { Text = TouchInput.Enabled ? "HELP_DEMO_TOUCH" : "HELP_DEMO" });
+        help.AddChild(new Label { Text = "HELP_DEMO_TIPS" });
         _firstHelp = MenuKit.Button(help, "BACK", Home);
 
-        VBoxContainer options = Page(layer, 54, 146, 300, true);
+        VBoxContainer options = Page(layer, 54, TouchInput.Enabled ? 44 : 146, 300, true);
         _firstOption = MenuKit.Settings(options, _settings);
         MenuKit.Button(options, "BACK", Home);
 
@@ -129,13 +137,20 @@ public sealed partial class Title : Node2D
 
     private void Home() { _settings.Save(); Open(0, _firstPlay); }
 
-    private void Play()
+    private void Play(string scene)
     {
         if (_leaving) return;
         _leaving = true;
         _settings.Save();
         CreateTween().TweenProperty(_fade, "color:a", 1, 0.45);
-        GetTree().CreateTimer(0.5).Timeout += () => GetTree().ChangeSceneToFile(Arena);
+        GetTree().CreateTimer(0.5).Timeout += () => GetTree().ChangeSceneToFile(scene);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what != NotificationWMGoBackRequest || _pages.Count == 0 || _leaving) return;
+        if (_pages[0].IsVisibleInTree()) { _settings.Save(); GetTree().Quit(); }
+        else Home();
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -190,7 +205,7 @@ public sealed partial class Title : Node2D
         Expect("controle volta", _pages[0].IsVisibleInTree());
         await Press(JoyButton.A);
         await Wait(1.2);
-        Expect("Jogar abre a arena", tree.CurrentScene is Sandbox);
+        Expect("Jogar abre a demo", tree.CurrentScene is DemoRegiao);
         tree.Quit(failures);
 
         void Expect(string name, bool ok) { GD.Print($"{(ok ? "ok   " : "FALHA")} {name}"); if (!ok) failures++; }

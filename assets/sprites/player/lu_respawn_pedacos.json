@@ -1,0 +1,27 @@
+{
+  "sprite": "lu_respawn_pedacos.png",
+  "cell_width": 80,
+  "cell_height": 80,
+  "columns": 10,
+  "rows": 1,
+  "palette": "cordel-16-dia",
+  "outline_hex": "#180E12",
+  "fps": 8,
+  "character": "Diabo Vaqueiro / Lu — Respawn por Pedaços no Ponto Riscado",
+  "cell_size": 80,
+  "foot_y": 73,
+  "height": 61,
+  "directions": [
+    "S"
+  ],
+  "animations": {
+    "respawn_pedacos": {
+      "row": 0,
+      "start_frame": 0,
+      "frame_count": 10,
+      "fps": 8,
+      "loop": false,
+      "snap_frame": 5
+    }
+  }
+}

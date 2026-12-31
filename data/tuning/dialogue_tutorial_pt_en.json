@@ -1,0 +1,61 @@
+{
+  // Falas de rascunho para a demo andar. PROPOSTA: texto final é de Luiz Flor e Lorenzo.
+  "scenes": {
+    "intro": { "lines": [
+      { "portrait": "fulo_tocando", "pt": "Caiu inteiro dessa vez. Quase inteiro.", "en": "Landed in one piece this time. Nearly." },
+      { "portrait": "lu_neutro", "pt": "Cadê minha peixeira?", "en": "Where's my knife?" },
+      { "portrait": "fulo_ironico", "pt": "Na sua mão, Lu. Bate naquele boneco ali e vê se o braço ainda obedece. Ele não reclama.", "en": "In your hand, Lu. Go hit that dummy over there and see if the arm still listens. It won't complain." },
+      { "portrait": "lu_cinico", "pt": "O último que não reclamou eu enterrei.", "en": "I buried the last one who didn't complain." }
+    ] },
+    "treino": { "lines": [
+      { "portrait": "fulo_ironico", "pt": "O boneco está de pé ainda. Cansou?", "en": "The dummy's still standing. Tired already?" }
+    ], "choices": [
+      { "pt": "Volto para o treino.", "en": "Back to training.", "action": "voltar" },
+      { "pt": "Já sei brigar. Abre a porteira.", "en": "I know how to fight. Open the gate.", "action": "pular" }
+    ] },
+    "missao": { "lines": [
+      { "portrait": "fulo_serio", "pt": "O braço presta. Agora escuta: a bicharada da caatinga anda engolindo moeda de gente morta.", "en": "The arm works. Now listen: the beasts out there have been swallowing dead folks' coins." },
+      { "portrait": "lu_irritado", "pt": "E o dono das moedas?", "en": "And whose coins are they?" },
+      { "portrait": "fulo_serio", "pt": "Morto, eu falei. Junta e traz. Cada punhado vale um golpe, até eu não ter mais o que ensinar.", "en": "Dead, I said. Gather them and bring them here. Each handful buys a move, till I've nothing left to teach." },
+      { "portrait": "fulo_ironico", "pt": "Se morrer no caminho, metade fica no chão. Risca a pemba e fuma, que você volta com tudo.", "en": "Die out there and half stays in the dirt. Draw with the chalk and have a smoke, and you come back with all of it." }
+    ] },
+    "caca": { "lines": [
+      { "portrait": "fulo_tocando", "pt": "Ainda tenho o que ensinar. Trouxe moeda?", "en": "I still have things to teach. Brought any coins?" }
+    ], "choices": [
+      { "pt": "Mostra o que tem.", "en": "Show me what you've got.", "action": "loja" },
+      { "pt": "Depois.", "en": "Later.", "action": "voltar" }
+    ] },
+    "missao_fim": { "lines": [
+      { "portrait": "fulo_ironico", "pt": "Acabou. Não tenho mais golpe nenhum para vender.", "en": "That's it. I've no more moves to sell." },
+      { "portrait": "lu_cinico", "pt": "E as moedas?", "en": "And the coins?" },
+      { "portrait": "fulo_tocando", "pt": "Volto a tocar, que é o que elas pagam. A porteira continua aberta.", "en": "They pay for the music. The gate stays open." }
+    ] },
+    "balcao": { "lines": [
+      { "portrait": "fulo_ironico", "pt": "Cachaça e cachimbo é por conta da casa. O resto, moeda.", "en": "Cachaça and pipe are on the house. The rest is coin." }
+    ] }
+  },
+  "captions": {
+    "licao_peixeira": { "pt": "Vá até o boneco. Peixeira (J ou clique): três cortes abrem o talho.", "en": "Walk to the dummy. Knife (J or click): three cuts open the wound.", "ptTouch": "Vá até o boneco. Toque em Peixeira: três cortes abrem o talho.", "enTouch": "Walk to the dummy. Tap Knife: three cuts open the wound." },
+    "licao_facao": { "pt": "Talho aberto. Desça o Facão (K ou clique direito) para estourar.", "en": "Wound's open. Bring down the Machete (K or right click) to burst it.", "ptTouch": "Talho aberto. Toque em Facão para estourar.", "enTouch": "Wound's open. Tap Machete to burst it." },
+    "licao_chicote": { "pt": "Tome distância e estale o Chicote (L). Bicho pesado puxa você.", "en": "Step back and crack the Whip (L). Heavy beasts pull you in.", "ptTouch": "Tome distância e estale o Chicote. Bicho pesado puxa você.", "enTouch": "Step back and crack the Whip. Heavy beasts pull you in." },
+    "licao_esquiva": { "pt": "Toque Espaço para esquivar.", "en": "Tap Space to dodge.", "ptTouch": "Toque rápido em Esquiva.", "enTouch": "Quick tap on Dodge." },
+    "licao_investida": { "pt": "Agora segure Espaço e corra.", "en": "Now hold Space and charge.", "ptTouch": "Agora segure Esquiva e corra.", "enTouch": "Now hold Dodge and charge." },
+    "licao_aparar": { "pt": "Chegue perto. Quando o braço dele vier, apare (Q ou Shift).", "en": "Get close. When its arm swings, parry (Q or Shift).", "ptTouch": "Chegue perto. Quando o braço dele vier, toque em Aparar.", "enTouch": "Get close. When its arm swings, tap Parry." },
+    "licao_execucao": { "pt": "Bata até ele entortar. Com a gota vermelha, execute (E ou F).", "en": "Hit it until it buckles. When the red drop shows, execute (E or F).", "ptTouch": "Bata até ele entortar. Com a gota vermelha, toque em Executar.", "enTouch": "Hit it until it buckles. When the red drop shows, tap Execute." },
+    "licao_done": { "pt": "Está bom de briga. Volte ao Compadre Fulô.", "en": "You can fight. Go back to Compadre Fulô." },
+    "porteira": { "pt": "A porteira abriu. A caatinga fica ao sul.", "en": "The gate is open. The caatinga lies south." },
+    "da_para_comprar": { "pt": "Já dá para uma melhoria. Compadre Fulô espera na Bodega.", "en": "Enough for an upgrade. Compadre Fulô is at the Bodega." },
+    "gastou": { "pt": "Fulô: Seu equipamento se acabou. Traga moeda que eu regenero.", "en": "Fulô: Your gear is worn through. Bring coins and I'll restore it." },
+    "morte_1": { "pt": "Fulô: Faltou um dedo. Ah, está ali.", "en": "Fulô: Missing a finger. Ah, there it is." },
+    "morte_2": { "pt": "Fulô: Três horas para juntar você. Eu cobro.", "en": "Fulô: Three hours putting you together. I charge for that." },
+    "morte_3": { "pt": "Fulô: Metade das moedas ficou lá. A outra metade é teimosia.", "en": "Fulô: Half the coins stayed out there. The other half is stubbornness." },
+    "teleporte": { "pt": "Voltou inteiro, com todas as moedas.", "en": "Back in one piece, every coin accounted for." },
+    "anoitece": { "pt": "O sol está baixando.", "en": "The sun is going down." },
+    "amanhece": { "pt": "Amanheceu. Os bichos voltaram a respirar.", "en": "Dawn. The beasts are breathing again." },
+    "zumbis": { "pt": "Meia-noite. Os bichos mortos se levantaram.", "en": "Midnight. The dead beasts have risen." },
+    "sem_fumo": { "pt": "O ritual pede fumo: cachimbo ou charuto.", "en": "The ritual needs smoke: pipe or cigar." },
+    "sem_pemba": { "pt": "Sem pemba nem carvão para riscar o chão.", "en": "No chalk or charcoal to draw with." },
+    "sem_item": { "pt": "Acabou.", "en": "None left." },
+    "volte": { "pt": "Fale com o Compadre Fulô.", "en": "Talk to Compadre Fulô." }
+  }
+}

@@ -17,10 +17,13 @@ public sealed partial class EffectsView : Node2D
     private readonly List<Number> _numbers = [];
     private readonly List<Ring> _rings = [];
     private int _slashSide = 1;
+    private Texture2D? _items;
+    private Vector2 _whipFrom, _whipTo;
+    private float _whipAge = 1;
 
     public required GameSettings Settings { get; init; }
     public CombatWorld World = null!;
-    public required GroundView Ground { get; init; }
+    public required IStainable Ground { get; init; }
 
     public override void _Ready() => ZIndex = 10;
 
@@ -57,6 +60,9 @@ public sealed partial class EffectsView : Node2D
     });
 
     public void AddRing(Vector2 at, float radius, Color color) => _rings.Add(new Ring { At = at, Radius = radius, Color = color });
+
+    /// <summary>Correia esticada por um instante entre o Lu e o que ela pegou.</summary>
+    public void AddWhip(Vector2 from, Vector2 to) => (_whipFrom, _whipTo, _whipAge) = (from, to, 0);
 
     public void Clear() { _particles.Clear(); _slashes.Clear(); _numbers.Clear(); _rings.Clear(); }
 
@@ -106,16 +112,26 @@ public sealed partial class EffectsView : Node2D
             Ring r = _rings[i]; r.Age += delta; _rings[i] = r;
             if (r.Age > 0.25f) _rings.RemoveAt(i);
         }
+        _whipAge += delta;
         QueueRedraw();
     }
 
     public override void _Draw()
     {
+        if (_whipAge < 0.16f)
+        {
+            Vector2 a = _whipFrom + new Vector2(0, -14), b = _whipTo + new Vector2(0, -10), sag = (b - a).Orthogonal() * 0.12f * Mathf.Sin(_whipAge * 60);
+            var line = new Vector2[13];
+            for (int i = 0; i <= 12; i++) line[i] = a.Lerp(b, i / 12f) + sag * Mathf.Sin(i / 12f * Mathf.Pi);
+            DrawPolyline(line, new Color(0.09f, 0.055f, 0.07f), 4);
+            DrawPolyline(line, new Color(0.52f, 0.29f, 0.18f), 2);
+        }
         foreach (Projectile p in World.Projectiles)
         {
             float a = (float)Engine.GetPhysicsInterpolationFraction(), size = p.Attack.ProjectileRadius;
             Vector2 at = p.PreviousPosition.ToGodot().Lerp(p.Position.ToGodot(), a);
             DrawCircle(at + new Vector2(0, 2), size * 0.8f, new Color(0.08f, 0.03f, 0.05f, 0.4f));
+            if (p.Kind != ShotKind.Thorn) { DrawThrown(p, at); continue; }
             at += new Vector2(0, -9);
             // Feixe de espinhos: o halo quente mantém o perigo legível sobre a terra clara.
             Vector2 way = p.Velocity.ToGodot().Normalized(), side = way.Orthogonal();
@@ -143,6 +159,28 @@ public sealed partial class EffectsView : Node2D
             DrawStringOutline(font, at, n.Text, HorizontalAlignment.Center, 24, n.Size, 4, new Color(0.08f, 0.03f, 0.05f, fade));
             DrawString(font, at, n.Text, HorizontalAlignment.Center, 24, n.Size, new Color(n.Color, fade));
         }
+    }
+
+    /// <summary>Peixeira girando e garrafa em arco, com o pavio aceso.</summary>
+    private void DrawThrown(Projectile p, Vector2 at)
+    {
+        float spin = GameClock.Msec / 45f;
+        if (p.Kind == ShotKind.Blade)
+        {
+            Vector2 way = Vector2.FromAngle(spin) * 9;
+            at += new Vector2(0, -12);
+            DrawLine(at - way, at + way, new Color(0.09f, 0.055f, 0.07f), 5);
+            DrawLine(at, at + way, new Color(0.96f, 0.92f, 0.82f), 2.5f);
+            DrawLine(at - way, at, new Color(0.52f, 0.29f, 0.18f), 2.5f);
+            return;
+        }
+        int flight = World.Rules!.Items.FireBottle.FlightTicks;
+        float t = 1 - p.Life / (float)flight;
+        at += new Vector2(0, -14 - 34 * Mathf.Sin(t * Mathf.Pi));
+        DrawSetTransform(at, spin * 0.35f);
+        _items ??= GD.Load<Texture2D>("res://assets/items/items_e_vfx_hud.png");
+        DrawTextureRectRegion(_items, new Rect2(-10, -10, 20, 20), new Rect2(32, 0, 32, 32));
+        DrawSetTransform(Vector2.Zero);
     }
 
     /// <summary>Meia-lua que varre o arco real do golpe e afina até sumir.</summary>

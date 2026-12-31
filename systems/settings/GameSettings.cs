@@ -12,8 +12,12 @@ public sealed class GameSettings
     public string Language = "pt_BR";
     public bool Fullscreen;
 
-    public void ApplyWindow() =>
+    public void ApplyWindow()
+    {
+        // No celular a janela já ocupa a tela; mudar o modo traria as barras do sistema de volta.
+        if (OS.HasFeature("mobile")) return;
         DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+    }
 
     public static GameSettings Load()
     {

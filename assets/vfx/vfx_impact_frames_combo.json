@@ -1,0 +1,37 @@
+{
+  "sprite": "vfx_impact_frames_combo.png",
+  "description": "Impact Frames monocromáticos de xilogravura (160x90 — escalar 4x nearest neighbor para cobrir 640x360!)",
+  "cell_width": 160,
+  "cell_height": 90,
+  "columns": 4,
+  "rows": 1,
+  "scale_to_viewport": 4,
+  "palette": "cordel-16-dia",
+  "sequences": {
+    "combo_completo_LLP_PP": {
+      "frames": [
+        0,
+        1
+      ],
+      "duration_ms_each": 55,
+      "hitstop_ms": 95
+    },
+    "execucao_ou_frenesi": {
+      "frames": [
+        0,
+        2,
+        3
+      ],
+      "duration_ms_each": 50,
+      "hitstop_ms": 115
+    },
+    "parry_perfeito": {
+      "frames": [
+        2,
+        0
+      ],
+      "duration_ms_each": 45,
+      "hitstop_ms": 80
+    }
+  }
+}

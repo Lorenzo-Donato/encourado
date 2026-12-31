@@ -5,13 +5,12 @@ namespace Encourado.Game;
 
 /// <summary>
 /// Arena experimental da Milestone 1. Liga entrada, simulação e apresentação.
-/// Argumentos após "--": --bot, --smoke=TICKS, --shots=PASTA, --seed=N, --wave=N, --skin=N, --input-check, --overview (mapa inteiro, para capturas).
+/// Argumentos após "--": --bot, --smoke=TICKS, --shots=PASTA, --seed=N, --wave=N, --skin=N, --input-check, --touch (controles na tela), --touch-check (ou =ARQUIVO, que salva a tela de pausa), --overview (mapa inteiro, para capturas).
 /// </summary>
 public sealed partial class Sandbox : Node2D
 {
     private const string CombatPath = "res://content/combat/combat.json";
     private const string EncounterPath = "res://content/encounters/sandbox.json";
-    private static readonly Color HitFlash = new(1, 0.95f, 0.85f), HurtFlash = new(1, 0.25f, 0.2f);
     private static readonly int[] ShotTicks = [90, 260, 420, 640, 900, 1300];
 
     /// <summary>Propostas visuais do protagonista, em avaliação pelos criadores.</summary>
@@ -24,6 +23,7 @@ public sealed partial class Sandbox : Node2D
     private readonly GameSettings _settings = GameSettings.Load();
     private readonly DesktopInput _desktop = new();
     private IPlayerInput _input = null!;
+    private TouchInput? _touch;
     private CombatWorld _world = null!;
     private GroundView _ground = null!;
     private Node2D _actors = null!;
@@ -31,6 +31,7 @@ public sealed partial class Sandbox : Node2D
     private TelegraphView _telegraphs = null!;
     private DebugView _debugView = null!;
     private CameraRig _camera = null!;
+    private CombatFeedback _feedback = null!;
     private Hud _hud = null!;
     private PauseMenu _pause = null!;
     private AudioDirector _audio = null!;
@@ -49,7 +50,13 @@ public sealed partial class Sandbox : Node2D
         _shots = args.GetValueOrDefault("shots");
         _dev = OS.IsDebugBuild() || args.ContainsKey("dev");
         bool automated = _smokeTicks > 0 || _shots is not null;
-        _input = automated || args.ContainsKey("bot") ? new BotInput(seed) : _desktop;
+        if (TouchInput.Enabled)
+        {
+            // No celular a luta ocupa a tela toda; na tela inicial a proporção é fixa.
+            GetWindow().ContentScaleAspect = Window.ContentScaleAspectEnum.Expand;
+            _touch = new TouchInput { Fallback = _desktop, Pause = () => _pause.Toggle() };
+        }
+        _input = automated || args.ContainsKey("bot") ? new BotInput(seed) : _touch ?? (IPlayerInput)_desktop;
 
         _world = new CombatWorld(LoadContent(), seed);
         if (args.TryGetValue("wave", out string? wave)) _world.RestartWave(wave.ToInt() - 1);
@@ -57,6 +64,7 @@ public sealed partial class Sandbox : Node2D
         BuildScene();
         if (args.ContainsKey("overview")) _camera.Zoom = Vector2.One * 0.55f;
         if (args.ContainsKey("input-check")) CheckInput();
+        if (args.ContainsKey("touch-check")) CheckTouch();
     }
 
     private static CombatContent LoadContent() =>
@@ -73,9 +81,11 @@ public sealed partial class Sandbox : Node2D
         AddChild(_effects = new EffectsView { Settings = _settings, Ground = _ground, World = _world });
         AddChild(_debugView = new DebugView { World = _world });
         AddChild(_camera = new CameraRig { Settings = _settings });
+        _feedback = new CombatFeedback(_settings, _effects, _ground, _camera, _world);
         AddChild(_hud = new Hud());
         AddChild(_audio = new AudioDirector { Settings = _settings });
-        AddChild(_pause = new PauseMenu { Settings = _settings, Restart = () => Restart(0), ToTitle = () => GetTree().ChangeSceneToFile("res://chapters/title/title.tscn") });
+        AddChild(_pause = new PauseMenu { Settings = _settings, NextSkin = NextSkin, Restart = () => Restart(0), ToTitle = () => GetTree().ChangeSceneToFile("res://chapters/title/title.tscn") });
+        if (_touch is not null) AddChild(_touch);
         _camera.Snap(_world.Player.Position.ToGodot());
     }
 
@@ -141,6 +151,7 @@ public sealed partial class Sandbox : Node2D
         Vector2 at = player.PreviousPosition.ToGodot().Lerp(player.Position.ToGodot(), alpha);
         Vector2 look = _input == _desktop && _desktop.MouseAim ? (GetGlobalMousePosition() - at) / 160 : player.Velocity.ToGodot() / 150;
         _camera.Follow(at, look, new Rect2(0, 0, _world.Arena.W, _world.Arena.H), dt);
+        if (_touch is not null) _hud.Fit(_touch.Screen, _touch.InsetLeft, _touch.InsetRight);
         _hud.Sync(_world, dt, DebugText());
         _audio.UpdateMusic(_world.Director.Fighting && player.Alive, dt);
     }
@@ -154,9 +165,7 @@ public sealed partial class Sandbox : Node2D
         if (key.Keycode == Key.F10)
         {
             // Fica fora do modo dev: é a comparação de propostas do Encourado para os criadores.
-            _skin = (_skin + 1) % Skins.Length;
-            _views[0].Wear(SpriteSheet.Get(Skins[_skin]));
-            _hud.Announce(Tr("SKIN_" + (_skin + 1)));
+            NextSkin();
             return;
         }
         if (!_dev) return;
@@ -175,6 +184,20 @@ public sealed partial class Sandbox : Node2D
             case Key.F12: _world.SpawnEnemy("peba"); break;
             case Key.F9: _world.KillAllEnemies(); break;
         }
+    }
+
+    private void NextSkin()
+    {
+        _skin = (_skin + 1) % Skins.Length;
+        _views[0].Wear(SpriteSheet.Get(Skins[_skin]));
+        _hud.Announce(Tr("SKIN_" + (_skin + 1)));
+    }
+
+    public override void _Notification(int what)
+    {
+        // Voltar do Android pausa ou retoma; trocar de aplicativo só pausa.
+        if (what != NotificationWMGoBackRequest && what != NotificationApplicationPaused || !IsNodeReady()) return;
+        if (what == NotificationWMGoBackRequest || !_pause.Visible) _pause.Toggle();
     }
 
     /// <summary>Algo nesta posição, com esta altura e meia largura, tampa o Encourado?</summary>
@@ -228,9 +251,6 @@ public sealed partial class Sandbox : Node2D
         }
     }
 
-    /// <summary>Planta solta seiva, não sangue.</summary>
-    private static bool IsPlant(ActorView? view) => view?.Actor is Enemy { Def.Id: "xiquexique" };
-
     private void AddView(Actor actor, string sheet)
     {
         var view = new ActorView(actor, sheet);
@@ -242,66 +262,13 @@ public sealed partial class Sandbox : Node2D
     private void React(in SimEvent e)
     {
         _audio.React(e);
-        Vector2 at = e.Position.ToGodot(), dir = e.Direction.ToGodot();
         ActorView? view = _views.GetValueOrDefault(e.ActorId);
+        _feedback.React(e, view);
         switch (e.Kind)
         {
-            case SimEventKind.Swing:
-                _effects.AddSlash(at, dir, e.Attack!, e.ActorId == 0);
-                if (e.Attack!.Id is "dash_heavy" or "boi_marrada" or "heavy")
-                {
-                    _effects.AddRing(at, e.Attack.Range + 8, new Color(0.95f, 0.76f, 0.5f));
-                    _camera.Kick(0.25f);
-                }
-                break;
-            case SimEventKind.Hit:
-                view?.Flash(_settings.Flash, HitFlash);
-                _effects.AddBlood(at, dir, 5 + e.Value / 4, 90 + e.Value * 4, IsPlant(view));
-                _effects.AddNumber(at, e.Value, e.Value >= 20);
-                _camera.Kick(e.Attack?.Shake ?? 0.06f);
-                break;
-            case SimEventKind.Kill:
-                _effects.AddBlood(at, dir, 18, 210, IsPlant(view));
-                if (_settings.Blood > 0 && !IsPlant(view)) _ground.Stain(at, 6, new Color(0.36f, 0.06f, 0.1f, 0.55f * _settings.Blood));
-                break;
-            case SimEventKind.PlayerHurt or SimEventKind.PlayerDied:
-                view?.Flash(_settings.Flash, HurtFlash);
-                _hud.HurtFlash(0.32f * _settings.Flash);
-                _effects.AddBlood(at, dir, 12, 130);
-                _effects.AddNumber(at, e.Value, true, true);
-                _camera.Kick(e.Attack?.Shake ?? 0.4f);
-                break;
-            case SimEventKind.Evaded: _effects.AddRing(at, 26, new Color(0.6f, 0.85f, 0.9f)); break;
+            case SimEventKind.PlayerHurt or SimEventKind.PlayerDied: _hud.HurtFlash(0.32f * _settings.Flash); break;
             case SimEventKind.Denied: _hud.Deny(); break;
-            case SimEventKind.Blocked:
-                _effects.AddSpark(at + new Vector2(0, -10), dir);
-                _effects.AddRing(at, 16, new Color(1, 0.88f, 0.55f));
-                break;
-            case SimEventKind.GuardBroken:
-                _effects.AddSpark(at + new Vector2(0, -10), dir);
-                _effects.AddRing(at, 34, new Color(1, 0.7f, 0.35f));
-                _camera.Kick(0.35f);
-                break;
-            case SimEventKind.Reclaimed: _effects.AddReclaim(at, e.Value); break;
-            case SimEventKind.DevourStarted: _effects.AddBlood(at, -dir, 10, 60); break;
-            case SimEventKind.Devoured:
-                _effects.AddBlood(at, -dir, 24, 120);
-                _effects.AddReclaim(_world.Player.Position.ToGodot(), e.Value);
-                _effects.AddRing(_world.Player.Position.ToGodot(), 30, new Color(0.9f, 0.15f, 0.2f));
-                _camera.Kick(0.3f);
-                break;
-            case SimEventKind.ShotBroken: _effects.AddSpark(at + new Vector2(0, -8), dir); break;
-            case SimEventKind.Dodge: _effects.AddDust(at, -dir, 7); break;
-            case SimEventKind.Dash: _effects.AddDust(at, -dir, 14); break;
-            case SimEventKind.Spawn:
-                _effects.AddDust(at, Vector2.Up, 10);
-                if (view?.Actor is Enemy newcomer && _met.Add(newcomer.Def.Id)) _hud.Introduce(newcomer.Def.Id);
-                break;
-            case SimEventKind.WallSlam:
-                _effects.AddRing(at, 24, new Color(0.95f, 0.8f, 0.6f));
-                _effects.AddDust(at, dir, 14);
-                _camera.Kick(0.3f);
-                break;
+            case SimEventKind.Spawn when view?.Actor is Enemy newcomer && _met.Add(newcomer.Def.Id): _hud.Introduce(newcomer.Def.Id); break;
             case SimEventKind.WaveStarted: _hud.Announce(Tr("WAVE").Replace("%d", e.Value.ToString())); break;
             case SimEventKind.WaveCleared: _hud.Announce(Tr("WAVE_CLEARED")); break;
         }
@@ -373,6 +340,94 @@ public sealed partial class Sandbox : Node2D
             else if (e is InputEventMouseButton m) m.Pressed = down;
             else if (e is InputEventJoypadButton j) j.Pressed = down;
             Input.ParseInputEvent((InputEvent)e.Duplicate());
+        }
+    }
+
+    /// <summary>Injeta toques reais e confere alavanca, botões, dois dedos ao mesmo tempo, pausa e retorno.</summary>
+    private async void CheckTouch()
+    {
+        _world.SpawningEnabled = false;
+        TouchInput touch = _touch!;
+        await Frames(3);
+        int failures = 0;
+        Vector2 stick = new(90, touch.Screen.Y - 80);
+        Vector2 Corner(float x, float y) => touch.Screen + new Vector2(x, y);
+
+        Touch(0, stick, true);
+        Drag(0, stick + new Vector2(60, 0));
+        await Frames(10);
+        Expect("alavanca anda", _world.Player.Velocity.X > 50 && _world.Player.Attack is null);
+        await Tap("leve com a alavanca segurada", Corner(-50, -50), p => p.Attack?.Id == "light_1");
+        await Frames(40);
+        Expect("alavanca segue depois do golpe", _world.Player.Velocity.X > 50);
+        Touch(0, stick, false);
+        await Frames(20);
+        Expect("soltar para", _world.Player.Velocity.Length() < 1);
+
+        await Tap("pesado", Corner(-118, -38), p => p.Attack?.Id == "heavy");
+        await Tap("esquiva", Corner(-104, -101), p => p.State == ActorState.Dodging);
+        await Tap("investida", Corner(-40, -121), p => p.State == ActorState.Dashing);
+        await Tap("tocar no vazio não golpeia", new Vector2(touch.Screen.X * 0.6f, 90), p => p.Attack is null && p.State == ActorState.Free);
+
+        Restart(null);
+        Enemy prey = _world.SpawnEnemy("caititu", _world.Player.Position + new System.Numerics.Vector2(-26, 0));
+        await Frames(EnemyBrain.SpawnFrames + 2);
+        prey.Health = 5;
+        Touch(1, Corner(-169, -84), true);
+        bool ate = false;
+        for (int i = 0; i < 12; i++) { await Frames(1); ate |= _world.Player.State == ActorState.Devouring; }
+        Touch(1, Corner(-169, -84), false);
+        Expect("devorar", ate);
+
+        Restart(null);
+        _world.SpawnEnemy("caititu", _world.Player.Position + new System.Numerics.Vector2(-40, 0));
+        await Frames(EnemyBrain.SpawnFrames + 2);
+        Touch(1, Corner(-50, -50), true);
+        bool turned = false;
+        for (int i = 0; i < 12; i++) { await Frames(1); turned |= _world.Player.Attack is not null && _world.Player.Facing.X < -0.5f; }
+        Touch(1, Corner(-50, -50), false);
+        Expect("parado, o golpe vira para o inimigo", turned);
+
+        Restart(null);
+        await Click(touch.PauseCenter);
+        Expect("botão pausa", GetTree().Paused && _pause.Visible);
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(x => x.Contains("touch-check=")) is { } arg)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng(arg.Split('=', 2)[1]);
+        }
+        await Click(_pause.ResumeCenter);
+        Expect("tocar em Continuar retoma", !GetTree().Paused && !_pause.Visible);
+        await Frames(20);
+        Expect("retomar não dispara golpe", _world.Player.Attack is null);
+        GetTree().Root.PropagateNotification((int)NotificationWMGoBackRequest);
+        Expect("voltar do Android pausa", GetTree().Paused);
+        GetTree().Root.PropagateNotification((int)NotificationWMGoBackRequest);
+        Expect("voltar do Android retoma", !GetTree().Paused);
+        GetTree().Quit(failures);
+
+        void Expect(string name, bool ok) { GD.Print($"{(ok ? "ok   " : "FALHA")} {name}"); if (!ok) failures++; }
+        async Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
+        // Eventos chegam em pixels da janela, como no aparelho.
+        Vector2 Pixels(Vector2 at) => GetViewport().GetScreenTransform() * at;
+        void Touch(int finger, Vector2 at, bool down) => Input.ParseInputEvent(new InputEventScreenTouch { Index = finger, Position = Pixels(at), Pressed = down });
+        void Drag(int finger, Vector2 at) => Input.ParseInputEvent(new InputEventScreenDrag { Index = finger, Position = Pixels(at) });
+        async Task Click(Vector2 at)
+        {
+            Touch(0, at, true);
+            await Frames(6);
+            Touch(0, at, false);
+            await Frames(6);
+        }
+        async Task Tap(string name, Vector2 at, Func<Player, bool> expected)
+        {
+            if (!name.Contains("alavanca")) Restart(null);
+            Touch(1, at, true);
+            bool ok = false;
+            for (int i = 0; i < 12; i++) { await Frames(1); ok |= expected(_world.Player); }
+            Touch(1, at, false);
+            await Frames(4);
+            Expect(name, ok);
         }
     }
 

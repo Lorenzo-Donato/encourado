@@ -5,6 +5,7 @@ KILLS,%d abates,%d kills
 COMBO,%d golpes,%d hits
 DEAD_TITLE,A terra bebeu você,The earth drank you
 DEAD_HINT,Ataque ou R para voltar à onda %d,Attack or R to retry wave %d
+DEAD_HINT_TOUCH,Toque na tela para voltar à onda %d,Tap the screen to retry wave %d
 PAUSED,Pausado,Paused
 RESUME,Continuar,Resume
 RESTART,Recomeçar da onda 1,Restart from wave 1
@@ -17,6 +18,13 @@ SET_SFX,Efeitos sonoros,Sound effects
 SET_MUSIC,Música,Music
 SET_LANGUAGE,Idioma: Português,Language: English
 HELP,"WASD mover   Mouse mirar\nBotão esq. ou J: leve   Botão dir. ou K: pesado\nEspaço: esquiva   Shift: investida   E: devorar inimigo com gota","WASD move   Mouse aim\nLeft button or J: light   Right button or K: heavy\nSpace: dodge   Shift: dash   E: devour enemy marked with a drop"
+HELP_TOUCH,"Arraste à esquerda para andar. Parado, o golpe mira no inimigo mais perto\nEsquiva protege; investida empurra; devorar acende perto de inimigo com gota","Drag on the left to move. Standing still, strikes aim at the nearest enemy\nDodge protects; dash shoves; devour lights up near an enemy marked with a drop"
+PAD_LIGHT,Leve,Light
+PAD_HEAVY,Pesado,Heavy
+PAD_DODGE,Esquiva,Dodge
+PAD_DASH,Investida,Dash
+PAD_DEVOUR,Devorar,Devour
+SET_SKIN,Trocar visual do Encourado,Change the Encourado's look
 THIRST_SACIADO,Saciado,Sated
 THIRST_SEDENTO,Sedento,Thirsty
 THIRST_FRENESI,Frenesi,Frenzy
@@ -35,3 +43,36 @@ ENEMY_CARCARA,"Carcará: voa sobre tudo e mergulha de longe","Caracara: flies ov
 ENEMY_XIQUEXIQUE,"Xique-xique: atira espinhos. Use cobertura","Xique-xique cactus: shoots thorns. Use cover"
 ENEMY_PEBA,"Tatu-peba: o casco para golpes de frente. Pesado ou pelas costas","Armadillo: its shell stops frontal blows. Use heavy or flank it"
 ENEMY_BOI,"Boi da Seca: não se abala com golpe leve. Saia da frente","Drought Ox: shrugs off light blows. Get out of its way"
+HUD_THIRST,Sede,Thirst
+HUD_WORN,Equipamento gasto,Gear worn out
+HUD_ZOMBIES,Bichos zumbificados,The beasts have risen
+GOAL_TALK,Fale com o Compadre Fulô,Talk to Compadre Fulô
+GOAL_TRAIN,Treino,Training
+GOAL_HUNT,Junte moedas. Melhorias,Gather coins. Upgrades
+GOAL_DONE,Todas as melhorias,Every upgrade learned
+COINS,moedas,coins
+ON,ligado,on
+OFF,desligado,off
+PROMPT_TALK,Conversar,Talk
+PROMPT_COUNTER,Balcão,Counter
+PROMPT_EXECUTE,Executar,Execute
+PAD_PEIXEIRA,Peixeira,Knife
+PAD_FACAO,Facão,Machete
+PAD_CHICOTE,Chicote,Whip
+PAD_APARAR,Aparar,Parry
+SHOP_TITLE,Bodega da Encruzilhada,Crossroads Bodega
+SHOP_ZERO,grátis,free
+SHOP_LEAVE,Sair do balcão,Leave the counter
+SHOP_FREE,Upgrades Grátis,Free Upgrades
+SHOP_FREE_ABOUT,"Chave de playtest: tudo no balcão sai de graça enquanto estiver ligada","Playtest switch: everything at the counter is free while it is on"
+SHOP_REPAIR,Regenerar equipamento:,Restore gear:
+SHOP_GEAR,Equipamento,Gear
+SHOP_REPAIR_ABOUT,"A cada %d mortes o equipamento gasta e as melhorias perdem o efeito até regenerar. Elas continuam suas","Every %d deaths your gear wears out and upgrades stop working until restored. You still own them"
+SHOP_GARRAFA,"Explode e deixa o chão queimando. Três vezes mais forte contra xique-xique","Bursts and leaves the ground burning. Three times stronger against cacti"
+SHOP_CHARUTO,"Segure para canalizar um escudo de fumaça maior que o do cachimbo","Hold to channel a bigger smoke shield than the pipe's"
+SHOP_PEMBA,"Risca o ponto e, com uma carga de fumo, volta ao terreiro com todas as moedas","Draw the sigil and, with one smoke charge, return to the yard with every coin"
+RESTART_DEMO,Apagar progresso e recomeçar,Erase progress and start over
+PLAY_ARENA,Arena de teste,Test arena
+HELP_DEMO,"WASD mover   Alt: passo leve   Mouse mirar\nJ ou botão esq.: peixeira   K ou botão dir.: facão   L: chicote\nEspaço: esquiva, segure para investir   Q ou Shift: aparar\nE: conversar e executar   1 cachaça  2 fogo  3 fumo (segure)  4 pemba","WASD move   Alt: soft step   Mouse aim\nJ or left button: knife   K or right button: machete   L: whip\nSpace: dodge, hold to charge   Q or Shift: parry\nE: talk and execute   1 cachaça  2 fire  3 smoke (hold)  4 chalk"
+HELP_DEMO_TOUCH,"Arraste à esquerda para andar; pouco arrasto é passo leve\nSegure Esquiva para investir. Conversar e Executar aparecem quando dá\nSegure o fumo na barra de baixo para canalizar o escudo","Drag on the left to move; a short drag is a soft step\nHold Dodge to charge. Talk and Execute show up when available\nHold the smoke in the bottom bar to channel the shield"
+HELP_DEMO_TIPS,"Peixeira abre o talho e o facão estoura. Trocar de arma enche a sede\nCom a sede cheia vem o Frenesi. Bicho com gota vermelha dá para executar\nMorrer custa metade das moedas e três horas. A pemba custa só as horas","The knife opens wounds and the machete bursts them. Switching weapons fills your thirst\nFull thirst brings Frenzy. Beasts marked with a red drop can be executed\nDying costs half your coins and three hours. Chalk costs only the hours"

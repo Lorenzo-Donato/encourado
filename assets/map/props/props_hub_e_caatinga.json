@@ -1,0 +1,22 @@
+{
+  "sprite": "props_hub_e_caatinga.png",
+  "cell_size": 64,
+  "columns": 6,
+  "rows": 2,
+  "palette": "cordel-16-dia",
+  "outline_hex": "#180E12",
+  "props": [
+    "ponto_riscado",
+    "cruzeiro_encruzilhada",
+    "cerca_horizontal",
+    "cerca_vertical",
+    "porteira_fechada",
+    "porteira_aberta",
+    "lajedo_grande",
+    "pilha_pedras",
+    "jurema_seca",
+    "moita_espinhosa",
+    "ossada_cranio",
+    "placa_encruzilhada"
+  ]
+}

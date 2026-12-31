@@ -13,7 +13,9 @@ public static class MenuKit
         StyleBoxFlat Box(Color fill, int left)
         {
             var box = new StyleBoxFlat { BgColor = fill, BorderColor = Bone, BorderWidthLeft = left };
-            (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (10, 10, 3, 3);
+            // No celular as linhas são mais altas, para caber o dedo.
+            float tall = TouchInput.Enabled ? 5 : 3;
+            (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (10, 10, tall, tall);
             return box;
         }
         theme.SetStylebox("normal", "Button", Box(new Color(Ink, 0.72f), 0));
@@ -46,7 +48,7 @@ public static class MenuKit
         Slider(parent, "SET_BLOOD", s.Blood, v => s.Blood = v);
         Slider(parent, "SET_SFX", s.Sfx, v => s.Sfx = v);
         Slider(parent, "SET_MUSIC", s.Music, v => s.Music = v);
-        Button(parent, "SET_FULLSCREEN", () => { s.Fullscreen = !s.Fullscreen; s.ApplyWindow(); });
+        if (!TouchInput.Enabled) Button(parent, "SET_FULLSCREEN", () => { s.Fullscreen = !s.Fullscreen; s.ApplyWindow(); });
         Button(parent, "SET_LANGUAGE", () =>
         {
             s.Language = s.Language == "pt_BR" ? "en" : "pt_BR";
@@ -63,6 +65,7 @@ public static class MenuKit
         {
             MinValue = 0, MaxValue = 1, Step = 0.1, Value = value,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            CustomMinimumSize = new Vector2(0, TouchInput.Enabled ? 24 : 0),
         };
         slider.ValueChanged += v => changed((float)v);
         slider.FocusEntered += () => label.AddThemeColorOverride("font_color", new Color(1, 0.6f, 0.4f));

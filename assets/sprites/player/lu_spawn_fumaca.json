@@ -1,0 +1,27 @@
+{
+  "sprite": "lu_spawn_fumaca.png",
+  "cell_width": 80,
+  "cell_height": 80,
+  "columns": 8,
+  "rows": 1,
+  "palette": "cordel-16-dia",
+  "outline_hex": "#180E12",
+  "fps": 8,
+  "character": "Diabo Vaqueiro / Lu — Spawn Normal pela Fumaça (Teletransporte)",
+  "cell_size": 80,
+  "foot_y": 73,
+  "height": 61,
+  "directions": [
+    "S"
+  ],
+  "animations": {
+    "spawn_fumaca": {
+      "row": 0,
+      "start_frame": 0,
+      "frame_count": 8,
+      "fps": 8,
+      "loop": false,
+      "reveal_frame": 3
+    }
+  }
+}

@@ -12,5 +12,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <ProjectReference Include="../core/Encourado.Core.csproj" />
     <Content Include="../content/**/*.json" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../data/**/*.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

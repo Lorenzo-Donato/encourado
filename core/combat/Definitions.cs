@@ -49,6 +49,25 @@ public sealed record AttackDef
     public float ProjectileSpeed { get; set; }
     public float ProjectileRadius { get; set; } = 5;
 
+    // Demo v1
+    /// <summary>peixeira, facao ou chicote. Trocar de arma alimenta o Frenesi.</summary>
+    public string? Weapon { get; set; }
+    /// <summary>Pilhas de Talho Aberto aplicadas por acerto.</summary>
+    public int Wound { get; set; }
+    /// <summary>Consome o Talho Aberto por dano e sangue extras.</summary>
+    public bool Detonates { get; set; }
+    /// <summary>Golpe que só existe com esta melhoria no nível indicado; sem ela, vale Fallback.</summary>
+    public string? Upgrade { get; set; }
+    public int UpgradeLevel { get; set; } = 1;
+    public string? Fallback { get; set; }
+    public bool Pulls { get; set; }
+    /// <summary>Ticks de sangramento no jogador (sem sangue reclamável).</summary>
+    public int Bleed { get; set; }
+    /// <summary>Tiros em leque quando o atirador está zumbificado.</summary>
+    public int NightFan { get; set; } = 1;
+    /// <summary>Maior que zero: bater em obstáculo durante o avanço atordoa quem atacou por estes ticks.</summary>
+    public int SplatStun { get; set; }
+
     [JsonIgnore] public int Total => Startup + Active + Recovery;
 }
 
@@ -68,6 +87,19 @@ public sealed record EnemyDef
     public float GuardArc { get; set; }
     /// <summary>Passa por cima de obstáculos enquanto não for atingido.</summary>
     public bool Flies { get; set; }
+    // Demo v1
+    /// <summary>Não sai do lugar, nem empurrado.</summary>
+    public bool Rooted { get; set; }
+    /// <summary>Boneco de treino: a vida volta em vez de acabar.</summary>
+    public bool Immortal { get; set; }
+    /// <summary>Distância em que percebe o jogador andando normalmente.</summary>
+    public float Aggro { get; set; } = 190;
+    /// <summary>Graus por segundo para virar. Zero: vira na hora.</summary>
+    public float TurnRate { get; set; }
+    public string? Secondary { get; set; }
+    public float SecondaryRange { get; set; }
+    /// <summary>Etiquetas da tabela de fraquezas (fauna, planta, zumbi, vampiro).</summary>
+    public List<string> Tags { get; set; } = [];
     public int CooldownMin { get; set; } = 50;
     public int CooldownMax { get; set; } = 100;
 }
@@ -142,6 +174,8 @@ public sealed record CombatFile
     public ImpactRules Impact { get; set; } = new();
     public required List<AttackDef> Attacks { get; init; }
     public required List<EnemyDef> Enemies { get; init; }
+    /// <summary>Regras da Demo v1. Ausente na arena de teste, que segue com as regras antigas.</summary>
+    public DemoRules? Demo { get; set; }
 }
 
 public sealed record SpawnGroup(string Enemy, int Count);
@@ -191,11 +225,13 @@ public sealed class CombatContent
     public EncounterDef Encounter { get; }
     public IReadOnlyDictionary<string, AttackDef> Attacks { get; }
     public IReadOnlyDictionary<string, EnemyDef> Enemies { get; }
+    public DemoRules? Demo { get; }
 
     public CombatContent(CombatFile combat, EncounterDef encounter)
     {
         Player = combat.Player;
         Impact = combat.Impact;
+        Demo = combat.Demo;
         Encounter = encounter;
         Attacks = combat.Attacks.ToDictionary(a => a.Id);
         Enemies = combat.Enemies.ToDictionary(e => e.Id);
@@ -224,12 +260,15 @@ public sealed class CombatContent
         {
             NeedAttack(a.NextLight, a.Id);
             NeedAttack(a.NextHeavy, a.Id);
+            NeedAttack(a.Fallback, a.Id);
             if (a.Startup < 1 || a.Active < 1 || a.Recovery < 1)
                 throw new InvalidDataException($"'{a.Id}' precisa de startup, active e recovery positivos.");
         }
         if (Player.ThirstStates.Count == 0 || Player.ThirstStates[0].From > 0)
             throw new InvalidDataException("thirstStates precisa começar em 0.");
-        foreach (EnemyDef e in Enemies.Values) NeedAttack(e.Attack, e.Id);
+        foreach (EnemyDef e in Enemies.Values) { NeedAttack(e.Attack, e.Id); NeedAttack(e.Secondary, e.Id); }
+        if (Demo is not null)
+            foreach (string id in new[] { Demo.Whip.Attack, Demo.Throw.Attack, Demo.Items.FireBottle.Attack }) NeedAttack(id, "demo");
         if (Encounter.Waves.Count == 0) throw new InvalidDataException("O encontro não tem ondas.");
         foreach (SpawnGroup g in Encounter.Waves.SelectMany(w => w.Groups))
             if (!Enemies.ContainsKey(g.Enemy)) throw new InvalidDataException($"Onda usa o inimigo inexistente '{g.Enemy}'.");
