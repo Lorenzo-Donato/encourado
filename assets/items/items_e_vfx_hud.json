@@ -1,0 +1,15 @@
+{
+  "sprite": "items_e_vfx_hud.png",
+  "cell_size": 32,
+  "columns": 6,
+  "rows": 1,
+  "palette": "cordel-16-dia",
+  "icons": [
+    "cachaca",
+    "garrafa_fogo",
+    "cachimbo",
+    "charuto",
+    "pemba_carvao",
+    "moeda"
+  ]
+}

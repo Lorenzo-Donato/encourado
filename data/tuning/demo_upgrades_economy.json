@@ -1,0 +1,46 @@
+{
+  // F8 recarrega. Conta por trás dos preços: limpar o mapa todo uma vez rende perto de 195 moedas
+  // e as 26 melhorias somam 645. São de 3 a 4 mapas limpos, sem contar mortes, consertos e balcão.
+  // A primeira melhoria (15) sai em um ou dois bandos. O teste Economy_is_balanced cobra essas contas.
+  "upgrades_gratis_playtest": false,
+  "disguise_enabled_in_demo": false,   // guardado para a Vila I1
+  "death_coin_loss_fraction": 0.5,
+  // Melhoria é permanente. A cada 3 mortes o equipamento gasta e ela para de valer até regenerar com o Compadre Fulô.
+  "desgaste_mortes": 3,
+  "regenerar_por_nivel": 3,
+  "moedas_por_bicho": {
+    "caititu": { "min": 2, "max": 3 }, "carcara": { "min": 2, "max": 4 }, "peba": { "min": 4, "max": 6 },
+    "xiquexique": { "min": 4, "max": 6 }, "boi": { "min": 12, "max": 16 }
+  },
+  "achados": { "erva": 0.10, "charuto": 0.05, "garrafa": 0.06, "pemba": 0.04 },
+  "comeco": { "garrafas": 2, "charutos": 0, "pembas": 1 },
+  "folego_por_nivel": 20,
+  "respiro_por_nivel": 0.2,
+  "trilhas": [
+    { "id": "armas", "pt": "Armas e Combos", "en": "Weapons & Combos", "upgrades": [
+      { "id": "peixeira", "prices": [15], "pt": "Terceiro Talho", "en": "Third Cut", "descPt": "Peixeira ganha o terceiro corte, que arremessa.", "descEn": "The knife gains a third cut that sends foes flying." },
+      { "id": "arremesso", "prices": [20, 25, 35], "pt": "Arremesso", "en": "Knife Throw", "descPt": "Segure a Peixeira para arremessar. Derruba carcará; no nível 3, atravessa.", "descEn": "Hold the knife button to throw it. Drops caracaras; pierces at level 3." },
+      { "id": "ceifa", "prices": [25, 35], "pt": "Ceifa", "en": "Reap", "descPt": "Leve, leve, pesado vira ceifa de 180°; no nível 2, 360°.", "descEn": "Light, light, heavy becomes a 180° reap; 360° at level 2." },
+      { "id": "rachador", "prices": [30], "pt": "Rachador de Crânio", "en": "Skull Splitter", "descPt": "Pesado, pesado: o segundo desce para rachar.", "descEn": "Heavy, heavy: the second comes down to split." },
+      { "id": "chicote", "prices": [20, 30], "pt": "Chicote", "en": "Whip", "descPt": "Chicote duas vezes gira em volta; no nível 2, o arpão atordoa.", "descEn": "Whip twice to spin it around; at level 2 the harpoon stuns." }
+    ] },
+    { "id": "estamina", "pt": "Estamina e Investida", "en": "Stamina & Charge", "upgrades": [
+      { "id": "folego", "prices": [15, 25, 35], "pt": "Fôlego", "en": "Lungs", "descPt": "Mais 20 de estamina por nível.", "descEn": "20 more stamina per level." },
+      { "id": "respiro", "prices": [15, 25], "pt": "Respiro", "en": "Second Wind", "descPt": "Estamina volta 20% mais rápido por nível.", "descEn": "Stamina returns 20% faster per level." },
+      { "id": "investida", "prices": [20, 30], "pt": "Perna de Vaqueiro", "en": "Herdsman's Legs", "descPt": "Investida gasta 25% menos por nível.", "descEn": "Charging costs 25% less per level." },
+      { "id": "fura_cerco", "prices": [30], "pt": "Fura-Cerco", "en": "Breakthrough", "descPt": "Investida empurra bicho leve e não trava.", "descEn": "Charging shoves light beasts aside without stopping." }
+    ] },
+    { "id": "sede", "pt": "Sede, Frenesi e Execução", "en": "Thirst, Frenzy & Execution", "upgrades": [
+      { "id": "sede_rapida", "prices": [15, 25], "pt": "Sede Braba", "en": "Fierce Thirst", "descPt": "Barra enche 25% mais rápido por nível.", "descEn": "The bar fills 25% faster per level." },
+      { "id": "frenesi_longo", "prices": [20, 30], "pt": "Frenesi Longo", "en": "Long Frenzy", "descPt": "Frenesi esvazia 25% mais devagar por nível.", "descEn": "Frenzy drains 25% slower per level." },
+      { "id": "execucao_cura", "prices": [20, 30], "pt": "Sangria Funda", "en": "Deep Bleeding", "descPt": "Execução cura mais 10 por nível.", "descEn": "Executions heal 10 more per level." },
+      { "id": "execucao_recuo", "prices": [25], "pt": "Espanta-Bando", "en": "Pack Scatter", "descPt": "Execução empurra quem estiver em volta.", "descEn": "Executions knock back everything nearby." },
+      { "id": "cachaca_goles", "prices": [20, 30], "pt": "Garrafa Maior", "en": "Bigger Bottle", "descPt": "Mais um gole de cachaça por nível.", "descEn": "One more swig of cachaça per level." }
+    ] }
+  ],
+  "balcao": [
+    { "kind": "garrafa", "price": 8, "pt": "Garrafa de Fogo", "en": "Fire Bottle" },
+    { "kind": "charuto", "price": 10, "pt": "Charuto", "en": "Cigar" },
+    { "kind": "pemba", "price": 8, "pt": "Pemba", "en": "Ritual Chalk" }
+  ]
+}

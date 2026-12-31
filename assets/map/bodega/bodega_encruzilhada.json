@@ -1,0 +1,53 @@
+{
+  "base_layer": "bodega_encruzilhada_base.png",
+  "roof_layer": "bodega_encruzilhada_telhado.png",
+  "size": [
+    256,
+    160
+  ],
+  "tile_grid": [
+    8,
+    5
+  ],
+  "palette": "cordel-16-dia",
+  "outline_hex": "#180E12",
+  "collision_boxes_px": [
+    {
+      "name": "bodega_interior_blocked",
+      "x": 18,
+      "y": 42,
+      "w": 178,
+      "h": 88,
+      "note": "Cliente NAO entra; interage pelo lado de fora do balcao (y >= 132)"
+    },
+    {
+      "name": "bench_right",
+      "x": 198,
+      "y": 116,
+      "w": 32,
+      "h": 14
+    }
+  ],
+  "anchor_points_px": {
+    "compadre_fulo_rocking_chair": [
+      212,
+      146
+    ],
+    "counter_interact_zone": [
+      122,
+      138
+    ],
+    "point_light_lantern_center": [
+      108,
+      56
+    ],
+    "point_light_lantern_counter": [
+      163,
+      88
+    ],
+    "point_light_lantern_right": [
+      220,
+      56
+    ]
+  }
+}

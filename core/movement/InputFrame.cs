@@ -2,11 +2,20 @@ using System.Numerics;
 
 namespace Encourado.Core;
 
-public enum ActionKind { None, Light, Heavy, Dodge, Dash, Devour }
+public enum ActionKind { None, Light, Heavy, Dodge, Dash, Devour, Whip, Parry, Item1, Item2, Item3, Item4 }
 
 /// <summary>Intenção do jogador em um tick, já sem qualquer noção de dispositivo.</summary>
 public readonly record struct InputFrame(Vector2 Move, Vector2 Aim, ActionKind Pressed)
 {
+    /// <summary>Botão de esquiva ainda apertado: na demo, segurar vira investida.</summary>
+    public bool EvadeHeld { get; init; }
+    /// <summary>Botão da peixeira ainda apertado: na demo, segurar arremessa.</summary>
+    public bool LightHeld { get; init; }
+    /// <summary>Botão do fumo segurado: canaliza o escudo.</summary>
+    public bool SmokeHeld { get; init; }
+    /// <summary>Tecla de passo leve. No analógico, basta inclinar pouco.</summary>
+    public bool Walk { get; init; }
+
     public static readonly InputFrame Empty = new(Vector2.Zero, Vector2.Zero, ActionKind.None);
 }
 

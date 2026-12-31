@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Encourado.Core;
 
-public enum ActorState { Spawning, Free, Attacking, Dodging, Dashing, Staggered, Devouring, Held, Dead }
+public enum ActorState { Spawning, Free, Attacking, Dodging, Dashing, Staggered, Devouring, Held, Dead, Parrying, UsingItem }
 
 public enum AttackPhase { None, Startup, Active, Recovery }
 
@@ -69,7 +69,7 @@ public abstract class Actor
 
 public sealed class Enemy : Actor
 {
-    public required EnemyDef Def { get; init; }
+    public required EnemyDef Def { get; set; }
     public int Cooldown { get; set; }
     /// <summary>No ar: ignora obstáculos. Atingido, agarrado ou morto, volta ao chão.</summary>
     public bool Airborne => Def.Flies && State is ActorState.Spawning or ActorState.Free or ActorState.Attacking;
@@ -79,4 +79,20 @@ public sealed class Enemy : Actor
     public bool Guarding => Def.GuardArc > 0 && State is ActorState.Free;
     /// <summary>Lado para o qual circula enquanto espera a vez de atacar.</summary>
     public int OrbitSide { get; init; } = 1;
+
+    // Demo v1
+    /// <summary>Pilhas de Talho Aberto, abertas pela peixeira e detonadas pelo facão.</summary>
+    public int Wounds { get; internal set; }
+    internal int WoundTicks;
+    public bool Zombie { get; set; }
+    public float DamageScale { get; set; } = 1;
+    /// <summary>Percebeu o jogador. Fora da demo, todo inimigo já nasce sabendo onde ele está.</summary>
+    public bool Alerted { get; internal set; }
+    public Vector2 Home { get; init; }
+    public int Camp { get; init; } = -1;
+    /// <summary>Golpes levados desde o último ataque próprio: insistir nas costas do boi chama o pisão.</summary>
+    internal int RecentHits;
+    internal int SinceHit;
+    internal int WanderTicks;
+    internal Vector2 WanderWay;
 }

@@ -1,0 +1,24 @@
+{
+  "sprite": "compadre_fulo_balanco.png",
+  "character": "Compadre Fulô (NPC Violeiro — N0 Bodega)",
+  "cell_size": 80,
+  "columns": 6,
+  "rows": 1,
+  "directions": [
+    "S"
+  ],
+  "foot_y": 73,
+  "height": 61,
+  "palette": "cordel-16-dia",
+  "outline_hex": "#180E12",
+  "animations": {
+    "idle_balanco_violao": {
+      "row": 0,
+      "start_frame": 0,
+      "frame_count": 6,
+      "fps": 6,
+      "loop": true,
+      "strum_accent_frame": 2
+    }
+  }
+}

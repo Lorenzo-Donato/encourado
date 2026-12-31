@@ -1,0 +1,29 @@
+{
+  "tileset": "tiles_caatinga_32x32.png",
+  "tile_size": 32,
+  "columns": 8,
+  "rows": 2,
+  "palette": "cordel-16-dia",
+  "tiles": {
+    "row0": [
+      "earth_clean",
+      "earth_crack1",
+      "earth_pebbles",
+      "earth_crack2",
+      "sand_clean",
+      "sand_tracks",
+      "sand_stones",
+      "bodega_stone_slab"
+    ],
+    "row1": [
+      "trail_edge_N",
+      "trail_edge_S",
+      "trail_edge_W",
+      "trail_edge_E",
+      "trail_corner_NW",
+      "trail_corner_NE",
+      "trail_corner_SW",
+      "trail_corner_SE"
+    ]
+  }
+}
