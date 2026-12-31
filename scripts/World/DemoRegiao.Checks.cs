@@ -52,6 +52,7 @@ public sealed partial class DemoRegiao
         if (touch) await CheckTouch(); else await CheckKeys();
         await CheckTalk(touch);
         await CheckWorld();
+        await CheckMusic();
         GD.Print(_failures == 0 ? "DEMO CHECK OK" : $"DEMO CHECK: {_failures} falha(s)");
         GetTree().Quit(_failures);
     }
@@ -210,6 +211,44 @@ public sealed partial class DemoRegiao
         await Press(K(Key.Key4));
         for (int i = 0; i < 200 && World.Player.Arrival == ArrivalKind.None; i++) await Frames(1);
         Expect("pemba e fumo levam ao terreiro com tudo", World.Player.Arrival == ArrivalKind.Smoke && _session.Coins == coins && _session.Clock - clock is > 3 and < 3.2f);
+        World.GodMode = false;
+    }
+
+    private async Task CheckMusic()
+    {
+        World.GodMode = true;
+        _session.DebugJump(Mathf.PosMod(9 - _session.HourOfDay, 24));
+        await Place();
+        await Seconds(2.2);
+        Expect("Bodega toca só a base", _music.HubPlaying && !_music.CaatingaPlaying && _music.ZoneMix == 0);
+        await Place(496, 760);
+        await Seconds(0.6);
+        Expect("porteira cruza as duas músicas", _music.HubPlaying && _music.CaatingaPlaying && _music.ZoneMix is > 0.1f and < 0.9f);
+        await Seconds(1.6);
+        Expect("caatinga de dia, sem a camada da noite", !_music.HubPlaying && _music.ZoneMix == 1 && _music.NightMix == 0);
+        _session.DebugJump(12.5f);
+        await Seconds(0.5);
+        Expect("21h segue com a música do dia", _session.Hour.Hour == 21 && _music.NightMix == 0);
+        _session.DebugJump(3);
+        await Seconds(3.4);
+        Expect("0h abre a camada da noite", _music.NightMix == 1);
+        Converse("caca");
+        await Seconds(0.3);
+        Expect("conversa baixa a música em 4 dB", GetTree().Paused && Mathf.Abs(_music.DuckDb + 4) < 0.2f);
+        _dialogue.Close(null);
+        await Seconds(0.8);
+        Expect("e o volume volta", _music.DuckDb > -0.3f);
+        _impact.Play("parry_perfeito");
+        await Seconds(0.06);
+        Expect("quadro de impacto baixa a música", _music.DuckDb is < -0.8f and > -2.1f);
+        _session.DebugJump(6);
+        await Seconds(3.4);
+        Expect("6h fecha a camada", _music.NightMix == 0);
+        _music.SetProcess(false);
+        _music.Frenzy = true;
+        for (int i = 0; i < 30; i++) _music._Process(1 / 60.0);
+        Expect("Frenesi abre a camada em meio segundo", _music.NightMix == 1);
+        _music.SetProcess(true);
         World.GodMode = false;
     }
 

@@ -6,6 +6,9 @@
 | `assets/tiles/*.png`, menos `cactus` | PixelLab, mesmo lote | ground: 16 tiles de 32 | Termos do PixelLab | Experimental |
 | `assets/tiles/cactus.png` | `tools/gen_placeholder_assets.py` | 48 x 72 | Original da Stray Byte | Aprovado no playtest 1 |
 | `assets/audio/*.wav` | mesmo script, síntese pura, sem samples | mono 22 kHz | Original | Provisório |
+| `assets/audio/hub_bodega_base.ogg` | `tools/gen_music.py`, síntese pura, sem samples | estéreo 44,1 kHz, 96 BPM, 40 s em loop | Original | Em uso, espera ouvido de gente |
+| `assets/audio/caatinga_dia_forro_metal.ogg` | idem | 144 BPM, 16 compassos, 26,667 s em loop | Original | Em uso, espera ouvido de gente |
+| `assets/audio/caatinga_noite_zumbi_layer.ogg` | idem; toca por cima da faixa do dia | 144 BPM, 16 compassos, 26,667 s em loop | Original | Em uso, espera ouvido de gente |
 
 O laço de percussão usa a célula rítmica do baião, sem citar melodia ou gravação existente. A fonte da interface é a padrão embutida no Godot.
 

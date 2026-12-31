@@ -42,6 +42,7 @@ public sealed partial class DemoRegiao : Node2D
     private BodegaUpgradeShopUI _shop = null!;
     private PauseMenu _pause = null!;
     private AudioDirector _audio = null!;
+    private MusicDirector _music = null!;
     private readonly List<Vector3> _lights = [];
     private int _skin, _slow = 1, _slowCounter, _smoke, _ticks, _holdInput;
     private bool _frozen, _stepOnce, _showStats, _dev, _saves = true;
@@ -108,7 +109,12 @@ public sealed partial class DemoRegiao : Node2D
         AddChild(_effects = new EffectsView { Settings = _settings, Ground = _ground, World = World });
         AddChild(_debugView = new DebugView { World = World });
         AddChild(_camera = new CameraRig { Settings = _settings });
-        AddChild(_audio = new AudioDirector { Settings = _settings });
+        AddChild(_audio = new AudioDirector { Settings = _settings, Percussion = false });
+        AddChild(_music = new MusicDirector
+        {
+            Settings = _settings, Guitar = _fulo.Guitar, InHub = World.InSafeZone(World.Player.Position),
+            Talking = () => _dialogue.IsOpen, Impact = () => _impact.Visible,
+        });
         AddChild(_pause = new PauseMenu
         {
             Settings = _settings, NextSkin = NextSkin, RestartKey = "RESTART_DEMO", Restart = Erase,
@@ -191,7 +197,8 @@ public sealed partial class DemoRegiao : Node2D
         _hud.Prompt = context;
         _hud.Sync(dt, DebugText());
         _fulo.Calling = _session.Stage is DemoStage.Intro or DemoStage.Mission || _session.MissionReady || _session.CanAffordSomething && _session.Stage == DemoStage.Hunt;
-        _audio.UpdateMusic(player.Alive && World.Enemies.Any(e => e.Alerted && e.Alive), dt);
+        // A camada pesada segue os bichos: entra à 0h e sai às 6h, ou enquanto durar o Frenesi.
+        (_music.InHub, _music.Midnight, _music.Frenzy) = (World.InSafeZone(player.Position), _session.Hour.Zombies, player.Frenzy);
     }
 
     private void Light(Vector2 lu, float dt)
@@ -361,12 +368,14 @@ public sealed partial class DemoRegiao : Node2D
         if (what == NotificationWMGoBackRequest || !_pause.Visible) _pause.Toggle();
     }
 
-    /// <summary>F8: relê os quatro JSON sem tirar o jogador da luta. Arquivo com erro não troca nada.</summary>
+    /// <summary>F8: relê os JSON de data/ sem tirar o jogador da luta. Arquivo com erro não troca nada.</summary>
     private bool Reload()
     {
         try
         {
+            MusicTuning music = MusicTuning.Load();
             _session.Reload(LoadContent());
+            _music.Tuning = music;
             BuildRegion();
             _impact.MinGapMs = World.Rules!.ImpactFrames.MinGapMs;
             _hud.Announce("JSON OK");

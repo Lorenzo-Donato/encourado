@@ -68,3 +68,9 @@ mkdir -p build/linux && ./godot.sh --headless --path . --export-release Linux bu
 Android: configure no editor o SDK do Android e o Java 17 ou mais novo, defina `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD` e exporte com `--export-release Android build/android/encourado.apk`. Só arm64. Atualizar um jogo já instalado exige a mesma chave.
 
 Documentos: [ROADMAP](ROADMAP.md), [GDD](GAME_DESIGN_DOCUMENT.md), [arquitetura](ARCHITECTURE.md), [arte](ART_BIBLE.md), [lore](LORE_BIBLE.md), [assets](ASSET_REGISTRY.md), [balanceamento](BALANCING.md), [playtest](PLAYTEST.md), [decisões](DECISIONS.md), [problemas](KNOWN_ISSUES.md), [mudanças](CHANGELOG.md), [regras para agentes](AGENTS.md).
+
+## Trilha
+
+`pip install -r tools/music/requirements.txt` (e ffmpeg no PATH), depois `python3 tools/gen_music.py`. Para experimentar sem mexer no jogo: `python3 tools/gen_music.py --only dia --out /tmp/x --set distorcao=1.4 --set dia.sanfona=3`. `--stems` grava cada instrumento separado e `--check` confere loop, volume e graves.
+
+Mapa para gravar o violão da Bodega, 96 BPM, 16 compassos de 4/4 (40 s): D5 D5 C D5 | D5 Em C D5 | Bb Bb C D5 | Gm Eb A5 D5.

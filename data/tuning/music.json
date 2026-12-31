@@ -1,0 +1,18 @@
+{
+  // Volumes em dB sobre faixas de -14 LUFS; tempos em segundos. F8 recarrega.
+  "hubDb": -4,
+  // Volume da base da Bodega quando existir assets/audio/espacial2d/fulo_violao.ogg: -4 soma ao violão, -80 troca por ele.
+  "hubWithGuitarDb": -4,
+  "dayDb": 0,
+  // Com a camada da noite, o dia recua para a soma ficar perto de -13 LUFS e longe de estourar.
+  "dayUnderNightDb": -2,
+  "nightDb": -3,
+  "dialogueDuckDb": -4,
+  "impactDuckDb": -2,
+  "gateFade": 1.8,
+  "midnightFade": 3.0,
+  "frenzyFade": 0.35,
+  "frenzyRelease": 2.0,
+  "duckAttack": 0.05,
+  "duckRelease": 0.35
+}

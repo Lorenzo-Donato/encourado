@@ -55,3 +55,16 @@ Fechado por Luiz Flor. Números marcados com * foram escolhidos na implementaç�
 | Regras em `core/demo/` | Testáveis sem a engine; cenas e scripts seguem a árvore `scenes/` e `scripts/` do pacote de produção |
 | Noite por LUT, luz por pontilhado | Tudo fica nas 16 cores: perto do lampião a cor volta à do dia. Não usa `PointLight2D`, que criaria tons fora da paleta |
 | Contorno #180E12 | Fica fora das 16 cores; na troca de paleta acompanha o Nanquim |
+
+## Trilha da Demo v1.1 (2026-12-31)
+
+Pedido de Luiz Flor. Números marcados com * foram escolhidos na implementação.
+
+| Assunto | Decisão |
+|---|---|
+| Identidade | Forró pé-de-serra com heavy metal. Sanfona em Ré Lídio b7, guitarra Drop-D em Ré Frígio; nos compassos 9 a 12 a mesma frase passa pelos dois modos |
+| Camadas | Dia e noite são um `AudioStreamSynchronized`: a noite só abre o volume, nunca sai do compasso |
+| 21h às 0h* | Continua a faixa do dia; a camada entra com os zumbis |
+| Bodega à noite ou em Frenesi* | Só a base da Bodega; a camada pesada é da caatinga |
+| Volumes* | Arquivos a -14 LUFS. No jogo a Bodega fica 4 dB abaixo, e dia mais noite somam perto de -13 LUFS |
+| Violão | Gravação em `assets/audio/espacial2d/fulo_violao.ogg` parte junto com a base. `hubWithGuitarDb` em -80 troca a base por ela |

@@ -14,6 +14,8 @@ public sealed partial class CompadreFuloNPC : Node2D
     /// <summary>Tem assunto novo: missão, conserto ou melhoria ao alcance.</summary>
     public bool Calling { get; set; }
     public GameSettings? Settings { get; set; }
+    /// <summary>Tocador do violão gravado. Sem gravação, fica sem stream; quem dá a partida é o MusicDirector.</summary>
+    public AudioStreamPlayer2D Guitar => _guitar;
 
     public override void _Ready()
     {
@@ -25,8 +27,7 @@ public sealed partial class CompadreFuloNPC : Node2D
         _guitar = GetNode<AudioStreamPlayer2D>("Violao");
         if (!ResourceLoader.Exists(Song)) return;
         _guitar.Stream = GD.Load<AudioStream>(Song);
-        _guitar.Finished += () => _guitar.Play();
-        _guitar.Play();
+        if (_guitar.Stream is AudioStreamOggVorbis ogg) ogg.Loop = true;
     }
 
     public override void _Process(double delta)

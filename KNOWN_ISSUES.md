@@ -19,6 +19,8 @@
 - A Ceifa 360° quase não pega quem está em volta: a peixeira leva o Lu para a frente e o bando fica fora do alcance (visto no vídeo de 31/12).
 - Os bustos têm uma borda fina semitransparente (0,2% da imagem), fora da regra de alfa cheio dos sprites; em pintura não aparece na tela.
 - Não há gravação do violão. O som espacial toca sozinho quando existir `assets/audio/espacial2d/fulo_violao.ogg`.
+- A trilha é sintetizada e foi conferida por medição (loop, sincronia, volume, mono), não de ouvido nem em celular de verdade.
+- Das 21h às 0h toca a faixa do dia: a camada pesada entra junto com os zumbis, à 0h.
 - As falas são **Proposta**, à espera dos criadores.
 - Bicho zumbificado é a mesma folha com outra cor.
 - Economia e dificuldade foram conferidas por conta e por robô, não por gente jogando.
